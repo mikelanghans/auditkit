@@ -181,9 +181,9 @@ function EditClientDialog({ client }: { client: any }) {
           <Pencil className="h-4 w-4 mr-1" /> Edit
         </Button>
       </DialogTrigger>
-      <DialogContent>
-        <DialogHeader><DialogTitle>Edit client</DialogTitle></DialogHeader>
-        <div className="space-y-3">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-hidden">
+        <DialogHeader className="shrink-0"><DialogTitle>Edit client</DialogTitle></DialogHeader>
+        <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain pr-2">
           <Field label="Name" value={name} onChange={setName} required />
           <Field label="Contact name" value={contactName} onChange={setContactName} />
           <Field label="Contact email" value={contactEmail} onChange={setContactEmail} type="email" />
@@ -195,7 +195,7 @@ function EditClientDialog({ client }: { client: any }) {
             <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
           </div>
         </div>
-        <DialogFooter>
+        <DialogFooter className="shrink-0">
           <Button disabled={!name || save.isPending} onClick={() => save.mutate()} className="bg-navy text-navy-foreground hover:bg-navy/90">
             Save
           </Button>

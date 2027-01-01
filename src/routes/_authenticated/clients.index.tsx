@@ -117,9 +117,9 @@ function NewClientDialog() {
           <Plus className="h-4 w-4 mr-1" /> New client
         </Button>
       </DialogTrigger>
-      <DialogContent>
-        <DialogHeader><DialogTitle>Add client</DialogTitle></DialogHeader>
-        <div className="space-y-3">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-hidden">
+        <DialogHeader className="shrink-0"><DialogTitle>Add client</DialogTitle></DialogHeader>
+        <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain pr-2">
           <Field label="Name" value={name} onChange={setName} required />
           <Field label="Contact name" value={contactName} onChange={setContactName} />
           <Field label="Contact email" value={contactEmail} onChange={setContactEmail} type="email" />
@@ -132,7 +132,7 @@ function NewClientDialog() {
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="shrink-0">
           <Button disabled={!name || create.isPending} onClick={() => create.mutate()} className="bg-navy text-navy-foreground hover:bg-navy/90">
             Save
           </Button>
