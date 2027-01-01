@@ -9,42 +9,36 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as MfaRouteImport } from './routes/mfa'
-import { Route as CheckRouteImport } from './routes/check'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedThreatFeedRouteImport } from './routes/_authenticated/threat-feed'
-import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
-import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
-import { Route as AuthenticatedFixTrackerRouteImport } from './routes/_authenticated/fix-tracker'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CheckRouteImport } from './routes/check'
+import { Route as MfaRouteImport } from './routes/mfa'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedFixTrackerRouteImport } from './routes/_authenticated/fix-tracker'
+import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
+import { Route as AuthenticatedProgressRouteImport } from './routes/_authenticated/progress'
+import { Route as AuthenticatedThreatFeedRouteImport } from './routes/_authenticated/threat-feed'
 import { Route as AuthenticatedClientsIndexRouteImport } from './routes/_authenticated/clients.index'
 import { Route as AuthenticatedClientsIdRouteImport } from './routes/_authenticated/clients.$id'
 import { Route as AuthenticatedAuditsIdIndexRouteImport } from './routes/_authenticated/audits.$id.index'
-import { Route as ApiPublicHooksThreatFeedRouteImport } from './routes/api/public/hooks/threat-feed'
-import { Route as ApiPublicHooksScheduledScansRouteImport } from './routes/api/public/hooks/scheduled-scans'
-import { Route as ApiPublicHooksPipelineAdvanceRouteImport } from './routes/api/public/hooks/pipeline-advance'
-import { Route as ApiPublicHooksCodeAuditRouteImport } from './routes/api/public/hooks/code-audit'
-import { Route as AuthenticatedAuditsIdReportRouteImport } from './routes/_authenticated/audits.$id.report'
-import { Route as AuthenticatedAuditsIdFixesRouteImport } from './routes/_authenticated/audits.$id.fixes'
-import { Route as AuthenticatedAuditsIdCodeAuditRouteImport } from './routes/_authenticated/audits.$id.code-audit'
 import { Route as AuthenticatedAuditsIdActivityRouteImport } from './routes/_authenticated/audits.$id.activity'
+import { Route as AuthenticatedAuditsIdCodeAuditRouteImport } from './routes/_authenticated/audits.$id.code-audit'
+import { Route as AuthenticatedAuditsIdFixesRouteImport } from './routes/_authenticated/audits.$id.fixes'
+import { Route as AuthenticatedAuditsIdReportRouteImport } from './routes/_authenticated/audits.$id.report'
+import { Route as ApiPublicHooksCodeAuditRouteImport } from './routes/api/public/hooks/code-audit'
+import { Route as ApiPublicHooksPipelineAdvanceRouteImport } from './routes/api/public/hooks/pipeline-advance'
+import { Route as ApiPublicHooksScheduledScansRouteImport } from './routes/api/public/hooks/scheduled-scans'
+import { Route as ApiPublicHooksThreatFeedRouteImport } from './routes/api/public/hooks/threat-feed'
 
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MfaRoute = MfaRouteImport.update({
-  id: '/mfa',
-  path: '/mfa',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CheckRoute = CheckRouteImport.update({
-  id: '/check',
-  path: '/check',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -52,28 +46,24 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const CheckRoute = CheckRouteImport.update({
+  id: '/check',
+  path: '/check',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const MfaRoute = MfaRouteImport.update({
+  id: '/mfa',
+  path: '/mfa',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedThreatFeedRoute = AuthenticatedThreatFeedRouteImport.update({
-  id: '/threat-feed',
-  path: '/threat-feed',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedProgressRoute = AuthenticatedProgressRouteImport.update({
-  id: '/progress',
-  path: '/progress',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedLeadsRoute = AuthenticatedLeadsRouteImport.update({
-  id: '/leads',
-  path: '/leads',
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedFixTrackerRoute = AuthenticatedFixTrackerRouteImport.update({
@@ -81,9 +71,19 @@ const AuthenticatedFixTrackerRoute = AuthenticatedFixTrackerRouteImport.update({
   path: '/fix-tracker',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const AuthenticatedLeadsRoute = AuthenticatedLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProgressRoute = AuthenticatedProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedThreatFeedRoute = AuthenticatedThreatFeedRouteImport.update({
+  id: '/threat-feed',
+  path: '/threat-feed',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedClientsIndexRoute =
@@ -103,39 +103,10 @@ const AuthenticatedAuditsIdIndexRoute =
     path: '/audits/$id/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicHooksThreatFeedRoute =
-  ApiPublicHooksThreatFeedRouteImport.update({
-    id: '/api/public/hooks/threat-feed',
-    path: '/api/public/hooks/threat-feed',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksScheduledScansRoute =
-  ApiPublicHooksScheduledScansRouteImport.update({
-    id: '/api/public/hooks/scheduled-scans',
-    path: '/api/public/hooks/scheduled-scans',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksPipelineAdvanceRoute =
-  ApiPublicHooksPipelineAdvanceRouteImport.update({
-    id: '/api/public/hooks/pipeline-advance',
-    path: '/api/public/hooks/pipeline-advance',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksCodeAuditRoute = ApiPublicHooksCodeAuditRouteImport.update({
-  id: '/api/public/hooks/code-audit',
-  path: '/api/public/hooks/code-audit',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedAuditsIdReportRoute =
-  AuthenticatedAuditsIdReportRouteImport.update({
-    id: '/audits/$id/report',
-    path: '/audits/$id/report',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedAuditsIdFixesRoute =
-  AuthenticatedAuditsIdFixesRouteImport.update({
-    id: '/audits/$id/fixes',
-    path: '/audits/$id/fixes',
+const AuthenticatedAuditsIdActivityRoute =
+  AuthenticatedAuditsIdActivityRouteImport.update({
+    id: '/audits/$id/activity',
+    path: '/audits/$id/activity',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedAuditsIdCodeAuditRoute =
@@ -144,11 +115,40 @@ const AuthenticatedAuditsIdCodeAuditRoute =
     path: '/audits/$id/code-audit',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedAuditsIdActivityRoute =
-  AuthenticatedAuditsIdActivityRouteImport.update({
-    id: '/audits/$id/activity',
-    path: '/audits/$id/activity',
+const AuthenticatedAuditsIdFixesRoute =
+  AuthenticatedAuditsIdFixesRouteImport.update({
+    id: '/audits/$id/fixes',
+    path: '/audits/$id/fixes',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAuditsIdReportRoute =
+  AuthenticatedAuditsIdReportRouteImport.update({
+    id: '/audits/$id/report',
+    path: '/audits/$id/report',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const ApiPublicHooksCodeAuditRoute = ApiPublicHooksCodeAuditRouteImport.update({
+  id: '/api/public/hooks/code-audit',
+  path: '/api/public/hooks/code-audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksPipelineAdvanceRoute =
+  ApiPublicHooksPipelineAdvanceRouteImport.update({
+    id: '/api/public/hooks/pipeline-advance',
+    path: '/api/public/hooks/pipeline-advance',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksScheduledScansRoute =
+  ApiPublicHooksScheduledScansRouteImport.update({
+    id: '/api/public/hooks/scheduled-scans',
+    path: '/api/public/hooks/scheduled-scans',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksThreatFeedRoute =
+  ApiPublicHooksThreatFeedRouteImport.update({
+    id: '/api/public/hooks/threat-feed',
+    path: '/api/public/hooks/threat-feed',
+    getParentRoute: () => rootRouteImport,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -310,32 +310,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mfa': {
-      id: '/mfa'
-      path: '/mfa'
-      fullPath: '/mfa'
-      preLoaderRoute: typeof MfaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/check': {
-      id: '/check'
-      path: '/check'
-      fullPath: '/check'
-      preLoaderRoute: typeof CheckRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -345,32 +324,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/threat-feed': {
-      id: '/_authenticated/threat-feed'
-      path: '/threat-feed'
-      fullPath: '/threat-feed'
-      preLoaderRoute: typeof AuthenticatedThreatFeedRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/check': {
+      id: '/check'
+      path: '/check'
+      fullPath: '/check'
+      preLoaderRoute: typeof CheckRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/progress': {
-      id: '/_authenticated/progress'
-      path: '/progress'
-      fullPath: '/progress'
-      preLoaderRoute: typeof AuthenticatedProgressRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/mfa': {
+      id: '/mfa'
+      path: '/mfa'
+      fullPath: '/mfa'
+      preLoaderRoute: typeof MfaRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/leads': {
-      id: '/_authenticated/leads'
-      path: '/leads'
-      fullPath: '/leads'
-      preLoaderRoute: typeof AuthenticatedLeadsRouteImport
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/fix-tracker': {
@@ -380,11 +366,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFixTrackerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+    '/_authenticated/leads': {
+      id: '/_authenticated/leads'
+      path: '/leads'
+      fullPath: '/leads'
+      preLoaderRoute: typeof AuthenticatedLeadsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/progress': {
+      id: '/_authenticated/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof AuthenticatedProgressRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/threat-feed': {
+      id: '/_authenticated/threat-feed'
+      path: '/threat-feed'
+      fullPath: '/threat-feed'
+      preLoaderRoute: typeof AuthenticatedThreatFeedRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/clients/': {
@@ -408,46 +408,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAuditsIdIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/hooks/threat-feed': {
-      id: '/api/public/hooks/threat-feed'
-      path: '/api/public/hooks/threat-feed'
-      fullPath: '/api/public/hooks/threat-feed'
-      preLoaderRoute: typeof ApiPublicHooksThreatFeedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/scheduled-scans': {
-      id: '/api/public/hooks/scheduled-scans'
-      path: '/api/public/hooks/scheduled-scans'
-      fullPath: '/api/public/hooks/scheduled-scans'
-      preLoaderRoute: typeof ApiPublicHooksScheduledScansRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/pipeline-advance': {
-      id: '/api/public/hooks/pipeline-advance'
-      path: '/api/public/hooks/pipeline-advance'
-      fullPath: '/api/public/hooks/pipeline-advance'
-      preLoaderRoute: typeof ApiPublicHooksPipelineAdvanceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/code-audit': {
-      id: '/api/public/hooks/code-audit'
-      path: '/api/public/hooks/code-audit'
-      fullPath: '/api/public/hooks/code-audit'
-      preLoaderRoute: typeof ApiPublicHooksCodeAuditRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/audits/$id/report': {
-      id: '/_authenticated/audits/$id/report'
-      path: '/audits/$id/report'
-      fullPath: '/audits/$id/report'
-      preLoaderRoute: typeof AuthenticatedAuditsIdReportRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/audits/$id/fixes': {
-      id: '/_authenticated/audits/$id/fixes'
-      path: '/audits/$id/fixes'
-      fullPath: '/audits/$id/fixes'
-      preLoaderRoute: typeof AuthenticatedAuditsIdFixesRouteImport
+    '/_authenticated/audits/$id/activity': {
+      id: '/_authenticated/audits/$id/activity'
+      path: '/audits/$id/activity'
+      fullPath: '/audits/$id/activity'
+      preLoaderRoute: typeof AuthenticatedAuditsIdActivityRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/audits/$id/code-audit': {
@@ -457,12 +422,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAuditsIdCodeAuditRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/audits/$id/activity': {
-      id: '/_authenticated/audits/$id/activity'
-      path: '/audits/$id/activity'
-      fullPath: '/audits/$id/activity'
-      preLoaderRoute: typeof AuthenticatedAuditsIdActivityRouteImport
+    '/_authenticated/audits/$id/fixes': {
+      id: '/_authenticated/audits/$id/fixes'
+      path: '/audits/$id/fixes'
+      fullPath: '/audits/$id/fixes'
+      preLoaderRoute: typeof AuthenticatedAuditsIdFixesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/audits/$id/report': {
+      id: '/_authenticated/audits/$id/report'
+      path: '/audits/$id/report'
+      fullPath: '/audits/$id/report'
+      preLoaderRoute: typeof AuthenticatedAuditsIdReportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/hooks/code-audit': {
+      id: '/api/public/hooks/code-audit'
+      path: '/api/public/hooks/code-audit'
+      fullPath: '/api/public/hooks/code-audit'
+      preLoaderRoute: typeof ApiPublicHooksCodeAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/pipeline-advance': {
+      id: '/api/public/hooks/pipeline-advance'
+      path: '/api/public/hooks/pipeline-advance'
+      fullPath: '/api/public/hooks/pipeline-advance'
+      preLoaderRoute: typeof ApiPublicHooksPipelineAdvanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/scheduled-scans': {
+      id: '/api/public/hooks/scheduled-scans'
+      path: '/api/public/hooks/scheduled-scans'
+      fullPath: '/api/public/hooks/scheduled-scans'
+      preLoaderRoute: typeof ApiPublicHooksScheduledScansRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/threat-feed': {
+      id: '/api/public/hooks/threat-feed'
+      path: '/api/public/hooks/threat-feed'
+      fullPath: '/api/public/hooks/threat-feed'
+      preLoaderRoute: typeof ApiPublicHooksThreatFeedRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
