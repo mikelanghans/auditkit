@@ -120,3 +120,52 @@ export async function checkWriteTestsAllowed(
   }
   return { ok: true };
 }
+
+/** Host (with port) of a URL or bare domain, lower-cased. */
+function hostOf(raw: string | null | undefined): string | null {
+  const s = (raw ?? "").trim();
+  if (!s) return null;
+  try {
+    return new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`).host.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Gate for every scan that sends requests to a system under test. Fails closed
+ * unless the audit has a recorded authorization (who and when) and the
+ * destination is one of the audit's own in-scope systems.
+ */
+export async function checkScanAuthorized(
+  supabase: { from: (t: string) => any },
+  auditId: string,
+  url: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const [audit, scope, targets] = await Promise.all([
+    supabase.from("audits").select("website_url").eq("id", auditId).maybeSingle(),
+    supabase.from("audit_scope").select("authorized_by, authorized_at").eq("audit_id", auditId).maybeSingle(),
+    supabase.from("audit_targets").select("kind, value, in_scope").eq("audit_id", auditId),
+  ]);
+  if (audit.error || scope.error || targets.error) {
+    return { ok: false, error: "Couldn't check this audit's authorization, so nothing was sent. Please try again." };
+  }
+  if (!scope.data?.authorized_by?.trim() || !scope.data?.authorized_at) {
+    return {
+      ok: false,
+      error: "No authorization is recorded for this audit, so nothing was sent. Open Targets & scope, fill in \"Authorized by\" and \"Authorized on\", and save.",
+    };
+  }
+
+  const host = hostOf(url);
+  const systems = ((targets.data ?? []) as { kind: string; value: string; in_scope: boolean }[]).filter((t) => t.kind !== "repo");
+  const clean = (u: string) => u.trim().replace(/\/+$/, "").toLowerCase();
+  const excluded = systems.some(
+    (t) => !t.in_scope && (clean(t.value) === clean(url) || (t.kind === "website" && hostOf(t.value) === host)),
+  );
+  const included = hostOf(audit.data?.website_url) === host || systems.some((t) => t.in_scope && hostOf(t.value) === host);
+  if (!host || excluded || !included) {
+    return { ok: false, error: `${host ?? "That address"} isn't an in-scope target of this audit, so nothing was sent. Add it under Targets & scope first.` };
+  }
+  return { ok: true };
+}

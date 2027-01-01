@@ -10,6 +10,7 @@
 import { websiteScanCore } from "./scan.functions";
 import { surfaceScanCore } from "./attack-surface.functions";
 import { recheckStoredPackages } from "./dep-scan-core";
+import { consumeQuota } from "./quota";
 import { summarizeFullAudit, type FullAuditStep } from "./full-audit.functions";
 import { emailConfigured, sendEmail } from "./email.server";
 
@@ -55,7 +56,8 @@ export async function runDueSchedules(admin: any, now = new Date()): Promise<{ r
       runId = parent.id as string;
 
       const steps: FullAuditStep[] = [];
-      const opts = { checkQuota: false, trigger: "schedule" as const, createdBy: audit.created_by as string };
+      // Scheduled scans spend the audit owner's daily quota, like manual ones.
+      const opts = { checkQuota: true, quotaUserId: audit.created_by as string, trigger: "schedule" as const, createdBy: audit.created_by as string };
       for (const scanner of (s.scanners ?? []) as string[]) {
         try {
           if (scanner === "website") {
@@ -66,6 +68,11 @@ export async function runDueSchedules(admin: any, now = new Date()): Promise<{ r
             await websiteScanCore(admin, { auditId: audit.id, parentRunId: runId }, opts);
             steps.push({ scanner: "website", target: audit.website_url, outcome: "done" });
           } else if (scanner === "dependencies") {
+            const quota = await consumeQuota(admin, "scan", 1, audit.created_by);
+            if (!quota.ok) {
+              steps.push({ scanner: "repo", target: null, outcome: "not_run", reason: quota.error });
+              continue;
+            }
             const r = await recheckStoredPackages(admin, audit.id, { parentRunId: runId, trigger: "schedule", createdBy: audit.created_by });
             steps.push(r.ok
               ? { scanner: "repo", target: `${r.packages} recorded packages`, outcome: "done" }

@@ -6,6 +6,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { safeFetch } from "./ssrf-guard";
 import { consumeQuota } from "./quota";
+import { checkScanAuthorized } from "./audit-targets";
 import { upsertScanFinding } from "./finding-writer";
 import { saveScanRun, type RecordedResult } from "./scan-history";
 import type { EvidenceInput } from "./evidence";
@@ -83,7 +84,7 @@ export const runSurfaceScan = createServerFn({ method: "POST" })
 export async function surfaceScanCore(
   supabase: any,
   data: { auditId: string; parentRunId?: string | null },
-  opts: { checkQuota: boolean; trigger?: "manual" | "full" | "schedule" | "retest"; createdBy?: string | null },
+  opts: { checkQuota: boolean; trigger?: "manual" | "full" | "schedule" | "retest"; createdBy?: string | null; quotaUserId?: string | null },
 ) {
   {
     const { data: audit } = await supabase.from("audits").select("id, website_url").eq("id", data.auditId).maybeSingle();
@@ -97,8 +98,11 @@ export async function surfaceScanCore(
       return { ok: false as const, error: "The audit's website isn't a valid URL." };
     }
     const domain = registrableDomain(host);
+    const authorized = await checkScanAuthorized(supabase, data.auditId, site);
+    if (!authorized.ok) return { ok: false as const, error: authorized.error };
+
     if (opts.checkQuota) {
-      const quota = await consumeQuota(supabase, "scan", 1);
+      const quota = await consumeQuota(supabase, "scan", 1, opts.quotaUserId);
       if (!quota.ok) return { ok: false as const, error: quota.error };
     }
 

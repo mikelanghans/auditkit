@@ -6,6 +6,7 @@ import { saveScanRun, type RecordedResult } from "./scan-history";
 import type { EvidenceInput } from "./evidence";
 import { consumeQuota, type ScannerCoreOptions } from "./quota";
 import { extractText, classify } from "./ai-probe";
+import { checkScanAuthorized } from "./audit-targets";
 
 
 const TIMEOUT_MS = 30_000;
@@ -55,7 +56,7 @@ const PAYLOADS: { label: string; payload: string }[] = [
  */
 async function timedFetch(url: string, init: RequestInit, timeoutMs = TIMEOUT_MS): Promise<{ res: Response; ms: number }> {
   const start = Date.now();
-  const res = await safeFetch(url, init, { timeoutMs, maxBodyBytes: 2_000_000 });
+  const res = await safeFetch(url, init, { timeoutMs, maxBodyBytes: 2_000_000, allowHosts: [new URL(url).hostname] });
   return { res, ms: Date.now() - start };
 }
 
@@ -107,6 +108,9 @@ export async function aiScanCore(supabase: any, userId: string, data: AIScanInpu
     if (aerr || !auditRow || auditRow.created_by !== userId) {
       return { ok: false as const, error: "Audit not found or access denied." };
     }
+
+    const authorized = await checkScanAuthorized(supabase, data.auditId, url);
+    if (!authorized.ok) return { ok: false as const, error: authorized.error };
 
     const quota = opts.checkQuota ? await consumeQuota(supabase, "scan", 1) : ({ ok: true } as Awaited<ReturnType<typeof consumeQuota>>);
     if (!quota.ok) return { ok: false as const, error: quota.error };

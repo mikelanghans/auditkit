@@ -13,6 +13,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { consumeQuota } from "./quota";
 import { planPipeline, gateStage, type StageRow } from "./pipeline";
+import { checkScanAuthorized } from "./audit-targets";
 import { runPreflight, type PreflightCheck } from "./pipeline-preflight";
 import type { CodeAuditProfile } from "./code-audit-contract";
 
@@ -141,6 +142,14 @@ export const startPipeline = createServerFn({ method: "POST" })
     const presence = credPresence(data.creds);
     const rows: StageRow[] = planned.map((p) => ({ ...p, status: "pending", reason: null, output: {} }));
     const willRun = rows.filter((s) => !gateStage(s, rows, presence));
+    // Each scanner checks this again; here it stops the run before quota is spent.
+    for (const s of willRun) {
+      const url = s.scanner === "website" || s.scanner === "surface" ? audit.website_url
+        : s.scanner === "ai_endpoint" || s.scanner === "ai_deep" ? s.target : null;
+      if (!url) continue;
+      const authorized = await checkScanAuthorized(supabase, data.auditId, url);
+      if (!authorized.ok) return { ok: false as const, error: authorized.error };
+    }
     const scans = willRun.filter((s) => s.scanner !== "code_audit" && s.scanner !== "synthesis").length;
     if (scans) {
       const q = await consumeQuota(supabase, "scan", scans);

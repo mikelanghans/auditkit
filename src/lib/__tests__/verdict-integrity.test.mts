@@ -80,6 +80,7 @@ const SCAN_ITEMS = ["ssl_valid", "xframe_header", "xcontent_type", "referrer_pol
 function scanDb(extraFindings: any[] = []) {
   return new FakeDb({
     audits: [{ id: AUDIT, created_by: USER, website_url: "https://app.example.com", client: null }],
+    audit_scope: [{ audit_id: AUDIT, authorized_by: "Jane, CTO", authorized_at: "2026-09-30" }],
     checklist_items: SCAN_ITEMS.map((k) => ({ id: `ci_${k}`, checklist_key: k })),
     audit_findings: extraFindings,
   });
@@ -177,6 +178,8 @@ test("AI scan: an endpoint that rejects every probe writes no pass", async () =>
   const titles = ["User input sanitized before prompt interpolation", "System prompt not exposed to users", "Prompt injection test performed"];
   const db = new FakeDb({
     audits: [{ id: AUDIT, created_by: USER }],
+    audit_scope: [{ audit_id: AUDIT, authorized_by: "Jane, CTO", authorized_at: "2026-09-30" }],
+    audit_targets: [{ audit_id: AUDIT, kind: "ai_endpoint", value: "https://ai.example.com/api/chat", in_scope: true }],
     checklist_items: titles.map((t, i) => ({ id: `ai${i}`, title: t })),
   });
   const c = ctx(db);

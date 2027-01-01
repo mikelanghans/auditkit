@@ -94,5 +94,28 @@ for (const [path, content, secret] of srcGaps) {
 }
 check("src: publishable key still readable", redactSourceFile(`const supabasePublishableKey = "sb_publishable_abcdefghijklmnop";`).includes("sb_publishable_"));
 
+// --- crafted files can't stall the server ---
+const N = 200_000;
+const hostile: [string, string][] = [
+  ["identifier run", "a".repeat(N)],
+  ["unterminated PEM headers", "-----BEGIN PRIVATE KEY-----\n".repeat(N / 20)],
+  ["dashed JWT starts", "eyJaaaaaaaaaa-".repeat(N / 14)],
+  ["dashed scheme", "a-".repeat(N / 2)],
+  ["assignments", `a="`.repeat(N / 3)],
+  ["spaces", "a=" + " ".repeat(N)],
+];
+for (const [name, content] of hostile) {
+  const t = performance.now();
+  redactSourceFile(content);
+  const ms = performance.now() - t;
+  check(`speed: ${name}`, ms < 500, `${Math.round(ms)}ms`);
+}
+const pemOf = (label: string, body: string) => ["-----BEGIN " + label + "-----", body, "-----END " + label + "-----"].join("\n");
+const two = redactSourceFile(`${pemOf("PRIVATE KEY", "BODYONE")}\nkeep me\n${pemOf("EC PRIVATE KEY", "BODYTWO")}`);
+check("pem: both bodies gone, text between kept", !/BODY(ONE|TWO)/.test(two) && two.includes("keep me"), two);
+const jwtLike = ["eyJ" + "h".repeat(12), "p".repeat(12), "s".repeat(12)].join(".");
+check("jwt: removed after a dashed prefix", !redactSourceFile(`x-${jwtLike}`).includes("pppp"));
+check("url: password with a colon fully removed", !/first|second/.test(redactSourceFile("postgres://u:" + "first:second" + "@h/db")));
+
 console.log(fail === 0 ? "\nALL PASS" : `\n${fail} FAILURE(S)`);
 process.exit(fail === 0 ? 0 : 1);

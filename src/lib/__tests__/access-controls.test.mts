@@ -13,7 +13,11 @@ function ctx(db: FakeDb, userId = USER) {
 }
 
 test("quota: a user over their daily scan limit makes no outbound requests", async () => {
-  const db = new FakeDb({ audits: [{ id: AUDIT, created_by: USER }], checklist_items: [] });
+  const db = new FakeDb({
+    audits: [{ id: AUDIT, created_by: USER, website_url: "https://ai.example.com" }],
+    audit_scope: [{ audit_id: AUDIT, authorized_by: "Jane, CTO", authorized_at: "2026-09-30" }],
+    checklist_items: [],
+  });
   db.quota = { used: 60, limit: 60 };
   const c = ctx(db);
   const calls = stubFetch(() => json({}));
@@ -68,4 +72,52 @@ test("fix prompt: ad-hoc mode needs an owned audit and uses our checklist text, 
   assert.match(sentBody, /No service role key in client-side code/);
   assert.doesNotMatch(sentBody, /sk_live_DUMMY/);
   assert.ok(sentBody.length < 20_000, `prompt body was ${sentBody.length} chars`);
+});
+
+test("scans: nothing is sent without a recorded authorization, or to a site outside the audit", async () => {
+  const db = new FakeDb({ audits: [{ id: AUDIT, created_by: USER, website_url: "https://app.example.com" }], checklist_items: [] });
+  const c = ctx(db);
+  const calls = stubFetch(() => json({}));
+  const { runAIScan } = await import("../ai-scan.functions.ts");
+  const { runAIDeepTests } = await import("../ai-deep.functions.ts");
+  const { runAutoScan } = await import("../scan.functions.ts");
+  const ai = (endpointUrl: string) => ({ data: { auditId: AUDIT, endpointUrl, promptField: "prompt" }, context: c }) as any;
+  const own = "https://app.example.com/api/chat";
+
+  for (const run of [runAIScan, runAIDeepTests]) {
+    const res: any = await run(ai(own));
+    assert.equal(res.ok, false);
+    assert.match(res.error, /No authorization is recorded/);
+  }
+  await assert.rejects(runAutoScan({ data: { auditId: AUDIT }, context: c } as any), /No authorization is recorded/);
+
+  db.rows("audit_scope").push({ audit_id: AUDIT, authorized_by: "Jane, CTO", authorized_at: "2026-09-30", write_tests_allowed: true });
+  for (const run of [runAIScan, runAIDeepTests]) {
+    const res: any = await run(ai("https://unrelated.example.net/api/chat"));
+    assert.equal(res.ok, false);
+    assert.match(res.error, /isn't an in-scope target/);
+  }
+
+  db.rows("audit_targets").push({ audit_id: AUDIT, kind: "website", value: "https://app.example.com", in_scope: false });
+  await assert.rejects(runAutoScan({ data: { auditId: AUDIT }, context: c } as any), /isn't an in-scope target/);
+  assert.equal(calls.length, 0);
+});
+
+test("scheduled scans: spend the owner's daily limit and stop when it's used up", async () => {
+  const audit = { id: AUDIT, created_by: USER, title: "Acme", website_url: "https://app.example.com" };
+  const db = new FakeDb({
+    audits: [audit],
+    audit_scope: [{ audit_id: AUDIT, authorized_by: "Jane, CTO", authorized_at: "2026-09-30" }],
+    audit_schedules: [{ audit_id: AUDIT, enabled: true, cadence: "daily", scanners: ["website", "surface", "dependencies"], alert_email: false, next_run_at: "2026-10-01T00:00:00Z", audit }],
+  });
+  const spent: any[] = [];
+  db.rpcs.consume_quota_for = (args) => {
+    spent.push(args);
+    return { data: { allowed: false, used: 60, limit: 60 }, error: null };
+  };
+  const calls = stubFetch(() => json({}));
+  const { runDueSchedules } = await import("../scheduled-scans.server.ts");
+  await runDueSchedules(db.client() as any, new Date("2026-10-03T12:00:00Z"));
+  assert.deepEqual(spent, Array(3).fill({ p_user: USER, p_kind: "scan", p_amount: 1 }));
+  assert.equal(calls.length, 0);
 });

@@ -5,6 +5,7 @@ import { upsertScanFinding } from "./finding-writer";
 import { saveScanRun, type RecordedResult } from "./scan-history";
 import { httpExchange, type EvidenceInput } from "./evidence";
 import { consumeQuota } from "./quota";
+import { checkScanAuthorized } from "./audit-targets";
 import { collectBundles, type BundleCoverage } from "./bundle-collect";
 import { scanForSecrets } from "./bundle-secrets";
 import {
@@ -302,11 +303,13 @@ export const runAutoScan = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => websiteScanCore(context.supabase, data, { checkQuota: true }));
 
 export type ScanCoreOptions = {
-  /** Interactive scans spend the user's daily quota; scheduled ones don't. */
+  /** False only when the caller already spent the quota (the full-audit pipeline). */
   checkQuota: boolean;
   trigger?: "manual" | "full" | "schedule" | "retest";
   /** Owner to record on the run when running without a user session. */
   createdBy?: string | null;
+  /** Whose quota to spend when there is no user session (the scheduler). */
+  quotaUserId?: string | null;
 };
 
 /**
@@ -335,8 +338,11 @@ export async function websiteScanCore(supabase: any, data: { auditId: string; pa
       throw e;
     }
 
+    const authorized = await checkScanAuthorized(supabase, data.auditId, base);
+    if (!authorized.ok) throw new Error(authorized.error);
+
     if (opts.checkQuota) {
-      const quota = await consumeQuota(supabase, "scan", 1);
+      const quota = await consumeQuota(supabase, "scan", 1, opts.quotaUserId);
       if (!quota.ok) throw new Error(quota.error);
     }
 

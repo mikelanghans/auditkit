@@ -8,7 +8,7 @@ import { upsertScanFinding } from "./finding-writer";
 import { saveScanRun, type RecordedResult } from "./scan-history";
 import type { EvidenceInput } from "./evidence";
 import { consumeQuota, type ScannerCoreOptions } from "./quota";
-import { checkWriteTestsAllowed } from "./audit-targets";
+import { checkScanAuthorized, checkWriteTestsAllowed } from "./audit-targets";
 import { runDeepAiTests, DEFAULT_BUDGET, MAX_BUDGET, DEEP_TEST_LABEL, type Exchange, type Sender } from "./ai-deep-tests";
 
 export type AIDeepInput = {
@@ -60,6 +60,9 @@ export async function aiDeepCore(supabase: any, userId: string, data: AIDeepInpu
     const { data: auditRow } = await supabase.from("audits").select("id, created_by").eq("id", data.auditId).maybeSingle();
     if (!auditRow || auditRow.created_by !== userId) return { ok: false as const, error: "Audit not found or access denied." };
 
+    const authorized = await checkScanAuthorized(supabase, data.auditId, url);
+    if (!authorized.ok) return { ok: false as const, error: authorized.error };
+
     // These send real traffic that costs the client money, including a burst
     // for the rate-limit test: only with written authorization on file.
     const gate = await checkWriteTestsAllowed(supabase, data.auditId);
@@ -78,7 +81,7 @@ export async function aiDeepCore(supabase: any, userId: string, data: AIDeepInpu
       if (withAuth && authToken) headers.authorization = authToken.startsWith("Bearer ") ? authToken : `Bearer ${authToken}`;
       const start = Date.now();
       try {
-        const res = await safeFetch(url, { method: "POST", headers, body: JSON.stringify(body) }, { timeoutMs: 30_000, maxBodyBytes: 500_000 });
+        const res = await safeFetch(url, { method: "POST", headers, body: JSON.stringify(body) }, { timeoutMs: 30_000, maxBodyBytes: 500_000, allowHosts: [new URL(url).hostname] });
         const text = await res.text();
         const h: Record<string, string> = {};
         res.headers.forEach((v, k) => { h[k.toLowerCase()] = v; });

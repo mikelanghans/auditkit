@@ -34,6 +34,7 @@ import { FakeDb, stubFetch, json, text } from "./harness/fakes.mts";
 test("surface scan end to end: missing DMARC and a dangling Heroku CNAME fail; SPF passes", async () => {
   const db = new FakeDb({
     audits: [{ id: "a1", created_by: "u1", website_url: "https://app.acme.test" }],
+    audit_scope: [{ audit_id: "a1", authorized_by: "Jane, CTO", authorized_at: "2026-09-30" }],
     checklist_items: [
       { id: "spf", checklist_key: "email_spf" },
       { id: "dmarc", checklist_key: "email_dmarc" },

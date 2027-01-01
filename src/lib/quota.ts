@@ -9,10 +9,14 @@ export type QuotaResult = { ok: true } | { ok: false; error: string };
 
 /**
  * Reserve `amount` units of today's quota for the calling user. Fails closed:
- * if the quota can't be checked, the action does not run.
+ * if the quota can't be checked, the action does not run. `forUserId` spends a
+ * named user's quota and only works with the service-role client (the scheduler).
  */
-export async function consumeQuota(supabase: SupabaseClient<any>, kind: QuotaKind, amount = 1): Promise<QuotaResult> {
-  const { data, error } = await supabase.rpc("consume_quota", { p_kind: kind, p_amount: Math.max(1, Math.ceil(amount)) });
+export async function consumeQuota(supabase: SupabaseClient<any>, kind: QuotaKind, amount = 1, forUserId?: string | null): Promise<QuotaResult> {
+  const args = { p_kind: kind, p_amount: Math.max(1, Math.ceil(amount)) };
+  const { data, error } = forUserId
+    ? await supabase.rpc("consume_quota_for", { p_user: forUserId, ...args })
+    : await supabase.rpc("consume_quota", args);
   if (error) {
     console.error("[quota] check failed", { kind, message: error.message });
     return { ok: false, error: "Usage limits could not be checked, so this action was not run. Please try again shortly." };
@@ -21,6 +25,9 @@ export async function consumeQuota(supabase: SupabaseClient<any>, kind: QuotaKin
   if (r.allowed) return { ok: true };
   if (r.reason === "not_owner_mfa") {
     return { ok: false, error: "Sign in with two-factor verification to use AuditKit." };
+  }
+  if (r.reason === "not_owner") {
+    return { ok: false, error: "This audit's owner isn't allowed to run scans." };
   }
   const what = kind === "llm" ? "AI requests" : kind === "code_audit" ? "deep code audits" : "scans";
   return {

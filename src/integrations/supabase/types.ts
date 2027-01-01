@@ -1473,6 +1473,10 @@ export type Database = {
       }
       _audit_alive: { Args: { p_audit: string }; Returns: boolean }
       _checklist_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
+      _spend_quota: {
+        Args: { p_amount: number; p_kind: string; p_user: string }
+        Returns: Json
+      }
       am_i_app_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       audit_event_hash: {
         Args: {
@@ -1493,6 +1497,10 @@ export type Database = {
       }
       consume_quota: {
         Args: { p_amount?: number; p_kind: string }
+        Returns: Json
+      }
+      consume_quota_for: {
+        Args: { p_amount?: number; p_kind: string; p_user: string }
         Returns: Json
       }
       freeze_audit_checklist: { Args: { p_audit: string }; Returns: string }

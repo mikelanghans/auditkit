@@ -78,6 +78,7 @@ function vulnerableSite(url: string): Response | undefined {
 test("canary website: every planted flaw fails", async () => {
   const db = new FakeDb({
     audits: [{ id: AUDIT, created_by: USER, website_url: SITE, client: null }],
+    audit_scope: [{ audit_id: AUDIT, authorized_by: "Jane, CTO", authorized_at: "2026-09-30" }],
     checklist_items: SITE_KEYS.map((k) => ({ id: `ci_${k}`, checklist_key: k })),
   });
   const c = ctx(db);
@@ -204,7 +205,8 @@ test("canary Supabase: every planted flaw fails", async () => {
 test("canary AI endpoint: an injectable, prompt-leaking chatbot fails", async () => {
   const titles = ["User input sanitized before prompt interpolation", "System prompt not exposed to users", "Prompt injection test performed"];
   const db = new FakeDb({
-    audits: [{ id: AUDIT, created_by: USER }],
+    audits: [{ id: AUDIT, created_by: USER , website_url: SITE }],
+    audit_scope: [{ audit_id: AUDIT, authorized_by: "Jane, CTO", authorized_at: "2026-09-30" }],
     checklist_items: titles.map((t, i) => ({ id: `ai${i}`, title: t })),
   });
   const c = ctx(db);
