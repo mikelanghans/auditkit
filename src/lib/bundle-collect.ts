@@ -23,6 +23,8 @@ export type CollectOptions = {
   userAgent?: string;
   /** Stop starting new fetches after this many ms; the rest count as not scanned. */
   totalBudgetMs?: number;
+  /** Only contact these hosts and their subdomains; other scripts count as not scanned. */
+  allowHosts?: string[];
 };
 
 const JS_PATH = String.raw`[^"'\s<>]+\.[mc]?js(?:\?[^"'\s<>]*)?`;
@@ -81,6 +83,7 @@ export async function collectBundles(
     maxBytesPerFile = 8_000_000,
     userAgent = "AuditKit-Scanner/1.0",
     totalBudgetMs,
+    allowHosts,
   } = opts;
   const deadline = totalBudgetMs ? Date.now() + totalBudgetMs : Infinity;
   let outOfTime = 0;
@@ -108,7 +111,7 @@ export async function collectBundles(
       const r = await safeFetch(
         url,
         { headers: { "user-agent": userAgent } },
-        { timeoutMs, maxBodyBytes: maxBytesPerFile },
+        { timeoutMs, maxBodyBytes: maxBytesPerFile, allowHosts },
       );
       if (!r.ok) {
         await r.body?.cancel().catch(() => {});

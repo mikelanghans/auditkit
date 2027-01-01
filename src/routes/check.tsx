@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Loader2, Lock, ShieldCheck, ShieldAlert } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Copy, Loader2, Lock, ShieldCheck, ShieldAlert } from "lucide-react";
 import { startPublicCheck, getPublicReport } from "@/lib/public-check.functions";
 import type { PublicCheckSummary, PublicCheckTeaser } from "@/lib/public-check-core";
+import type { OwnershipProof } from "@/lib/public-check-proof";
 import type { SecretFinding, Severity } from "@/lib/bundle-secrets";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/check")({
       { property: "og:title", content: "Is your app leaking API keys? — Free check" },
       {
         property: "og:description",
-        content: "Paste your URL. Finds secret keys (Stripe, Supabase, OpenAI, AWS and more) exposed in your site's code. Takes about a minute.",
+        content: "Paste your URL. Finds secret keys (Stripe, Supabase, OpenAI, AWS and more) exposed in your site's code.",
       },
       { property: "og:url", content: "https://auditkit.syncopateddynamics.com/check" },
       { name: "twitter:title", content: "Is your app leaking API keys? — Free check" },
@@ -45,6 +46,56 @@ const SEVERITY_STYLE: Record<Severity, string> = {
   medium: "bg-amber-400 text-black",
   low: "bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100",
 };
+
+const CLAIM_KEY = "auditkit-check-claim";
+let memoryClaim: string | null = null;
+
+/** Random secret kept in this browser, so only this visitor can use their DNS record. */
+function visitorClaim(): string {
+  try {
+    const saved = localStorage.getItem(CLAIM_KEY);
+    if (saved && /^[0-9a-f]{64}$/.test(saved)) return saved;
+  } catch {
+    /* storage blocked: the claim lasts until the page is closed */
+  }
+  memoryClaim ??= Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+  try {
+    localStorage.setItem(CLAIM_KEY, memoryClaim);
+  } catch {
+    /* as above */
+  }
+  return memoryClaim;
+}
+
+function CopyField({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="space-y-1">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <code className="rounded border bg-background px-2 py-1.5 text-xs break-all">{value}</code>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-label={`Copy ${label.toLowerCase()}`}
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(value);
+              setCopied(true);
+            } catch {
+              setCopied(false);
+            }
+          }}
+        >
+          {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 function SeverityChip({ severity, count }: { severity: Severity; count?: number }) {
   return (
@@ -68,6 +119,7 @@ function PublicCheckPage() {
   const [permission, setPermission] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [proof, setProof] = useState<OwnershipProof | null>(null);
   const [result, setResult] = useState<{
     id: string;
     summary: PublicCheckSummary;
@@ -92,9 +144,16 @@ function PublicCheckPage() {
     setEmailedTo(null);
     setRunning(true);
     try {
-      const res = await start({ data: { url } });
-      if (!res.ok) setError(res.error);
-      else setResult({ id: res.id, summary: res.summary, teaser: res.teaser });
+      const res = await start({ data: { url, claim: visitorClaim() } });
+      if (res.ok) {
+        setProof(null);
+        setResult({ id: res.id, summary: res.summary, teaser: res.teaser });
+      } else {
+        // The first request only reveals the record to add, so it isn't an error.
+        const firstLook = res.proof && res.proof.recordName !== proof?.recordName;
+        setProof(res.proof ?? null);
+        if (!firstLook) setError(res.error);
+      }
     } catch {
       setError("Something went wrong running the check. Please try again.");
     } finally {
@@ -135,7 +194,7 @@ function PublicCheckPage() {
         <p className="mt-3 text-white/75 max-w-xl mx-auto">
           AI app builders make it easy to ship a secret key to every visitor&apos;s browser. Check
           the JavaScript your site serves for Stripe, Supabase service-role, OpenAI, AWS and other
-          keys in under a minute.
+          keys. You&apos;ll add one DNS record first to prove the site is yours.
         </p>
       </div>
 
@@ -150,7 +209,11 @@ function PublicCheckPage() {
                 autoComplete="url"
                 placeholder="https://yourapp.com"
                 value={url}
-                onChange={(e) => setUrl(e.target.value)}
+                onChange={(e) => {
+                  setUrl(e.target.value);
+                  setProof(null);
+                  setError(null);
+                }}
                 required
               />
               <Button
@@ -172,8 +235,30 @@ function PublicCheckPage() {
           </label>
           {running && (
             <p className="text-sm text-muted-foreground">
-              Fetching the page and its JavaScript files. This can take up to a minute.
+              {proof
+                ? "Looking for your DNS record, then checking the site. This can take up to a minute."
+                : "Checking the address."}
             </p>
+          )}
+          {proof && (
+            <div className="rounded-lg border bg-muted/50 p-4 space-y-3">
+              <div>
+                <h2 className="text-sm font-semibold">Prove this site is yours</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Add this TXT record where you manage your domain&apos;s DNS, then check again. You
+                  can close this page and come back in the same browser.
+                </p>
+              </div>
+              <CopyField label="Record name" value={proof.recordName} />
+              <CopyField label="Record value" value={proof.recordValue} />
+              <p className="text-xs text-muted-foreground">
+                Some DNS providers add your domain to the name for you. You can delete the record
+                after the check.
+              </p>
+              <Button type="submit" disabled={running} size="sm">
+                I&apos;ve added the record
+              </Button>
+            </div>
           )}
           {error && (
             <div className="rounded-md border border-red-500/40 bg-red-500/[0.06] p-3 text-sm text-red-700 dark:text-red-300">

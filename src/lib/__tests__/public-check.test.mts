@@ -2,9 +2,12 @@
 // detector. Run with: npm run test:scanners
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FakeDb, stubFetch, text } from "./harness/fakes.mts";
+import { FakeDb, json, stubFetch as rawStubFetch, text, type Route } from "./harness/fakes.mts";
 import { scanForSecrets, maskSecret } from "../bundle-secrets.ts";
 import { runPublicCheck, unlockPublicReport, normalizePublicUrl } from "../public-check-core.ts";
+import { expectedProof, proofScope } from "../public-check-proof.ts";
+
+const CLAIM = "ab".repeat(32);
 
 const b64u = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = (payload: object) => `${b64u({ alg: "HS256", typ: "JWT" })}.${b64u(payload)}.${"s".repeat(43)}`;
@@ -50,6 +53,22 @@ test("detector: catches common provider keys", () => {
   ]);
 });
 
+/** stubFetch where the visitor holding CLAIM has published their DNS record. */
+function stubFetch(route: Route, claim: string | null = CLAIM) {
+  return rawStubFetch(
+    async (url, init) => {
+      if (!/dns-query|\/resolve\?/.test(url)) return route(url, init);
+      const q = new URL(url).searchParams;
+      if (q.get("type") !== "TXT") return undefined;
+      const scope = q.get("name")!.replace(/^_auditkit-check\./, "");
+      if (!claim) return json({ Status: 3 });
+      const { recordValue } = await expectedProof(scope, claim);
+      return json({ Status: 0, Answer: [{ type: 16, data: `"${recordValue}"` }] });
+    },
+    { answersDns: true },
+  );
+}
+
 function db() {
   const d = new FakeDb({ public_checks: [] });
   let n = 0;
@@ -73,7 +92,7 @@ test("public check: summary before email shows counts and key types only, never 
     "https://app.example.com/assets/index.js": `const a="${ANON}";import("./Admin-x1.js")`,
     "https://app.example.com/assets/Admin-x1.js": `const s="${STRIPE_LIVE}"`,
   });
-  const res: any = await runPublicCheck("app.example.com", { db: d.client() as any, ipHash: "h".repeat(64) });
+  const res: any = await runPublicCheck("app.example.com", { db: d.client() as any, ipHash: "h".repeat(64), claim: CLAIM });
   assert.equal(res.ok, true);
   assert.equal(res.summary.counts.critical, 1);
   assert.equal(res.summary.filesScanned, 2); // lazy chunk discovered and scanned
@@ -100,7 +119,7 @@ test("public check: refuses internal targets before using a rate-limit slot", as
   const d = db();
   const calls = stubFetch(() => text("x"));
   for (const u of ["http://localhost:3000", "http://169.254.169.254/latest", "http://[::ffff:127.0.0.1]/"]) {
-    const res: any = await runPublicCheck(u, { db: d.client() as any, ipHash: "h".repeat(64) });
+    const res: any = await runPublicCheck(u, { db: d.client() as any, ipHash: "h".repeat(64), claim: CLAIM });
     assert.equal(res.ok, false, u);
   }
   assert.equal(d.rows("public_checks").length, 0);
@@ -110,9 +129,9 @@ test("public check: refuses internal targets before using a rate-limit slot", as
 test("public check: rate limit message is returned and no fetch is made", async () => {
   const d = db();
   site({ "https://app.example.com/": "<html></html>" });
-  for (let i = 0; i < 5; i++) await runPublicCheck("https://app.example.com", { db: d.client() as any, ipHash: "i".repeat(64) });
+  for (let i = 0; i < 5; i++) await runPublicCheck("https://app.example.com", { db: d.client() as any, ipHash: "i".repeat(64), claim: CLAIM });
   const calls = stubFetch(() => text("x"));
-  const res: any = await runPublicCheck("https://app.example.com", { db: d.client() as any, ipHash: "i".repeat(64) });
+  const res: any = await runPublicCheck("https://app.example.com", { db: d.client() as any, ipHash: "i".repeat(64), claim: CLAIM });
   assert.equal(res.ok, false);
   assert.match(res.error, /try again in an hour/);
   assert.equal(calls.length, 0);
@@ -123,7 +142,7 @@ test("public check: a site whose bundle can't be loaded is not reported clean", 
   stubFetch((url) =>
     url === "https://app.example.com/" ? text(`<script src="/assets/index.js"></script>`, 200) : text("down", 503),
   );
-  const res: any = await runPublicCheck("https://app.example.com", { db: d.client() as any, ipHash: "j".repeat(64) });
+  const res: any = await runPublicCheck("https://app.example.com", { db: d.client() as any, ipHash: "j".repeat(64), claim: CLAIM });
   assert.equal(res.ok, true);
   assert.equal(res.summary.total, 0);
   assert.equal(res.summary.complete, false);
@@ -142,7 +161,7 @@ test("public check: with email configured, the report is only emailed, once, and
     "https://app.example.com/": `<html><script src="/assets/index.js"></script></html>`,
     "https://app.example.com/assets/index.js": `const s="${STRIPE_LIVE}"`,
   });
-  const res: any = await runPublicCheck("https://app.example.com", { db: d.client() as any, ipHash: "m".repeat(64) });
+  const res: any = await runPublicCheck("https://app.example.com", { db: d.client() as any, ipHash: "m".repeat(64), claim: CLAIM });
   const sent: any[] = [];
   const mailer = { send: async (m: any) => (sent.push(m), { ok: true as const }), ownerEmail: "owner@example.com", bookingUrl: "https://book.example.com" };
 
@@ -179,7 +198,7 @@ test("unlocking a report sends the lead to Connect Hub once, with counts but no 
     "https://crm.example.com/": `<html><script src="/assets/index.js"></script></html>`,
     "https://crm.example.com/assets/index.js": `const s="${STRIPE_LIVE}"`,
   });
-  const res: any = await runPublicCheck("https://crm.example.com", { db: d.client() as any, ipHash: "c".repeat(64) });
+  const res: any = await runPublicCheck("https://crm.example.com", { db: d.client() as any, ipHash: "c".repeat(64), claim: CLAIM });
   const leads: any[] = [];
   const crm = { send: async (l: any) => (leads.push(l), { ok: true }) };
 
@@ -203,7 +222,7 @@ test("a Connect Hub failure doesn't stop the visitor getting the report", async 
     "https://down.example.com/": `<html><script src="/assets/index.js"></script></html>`,
     "https://down.example.com/assets/index.js": `const s="${STRIPE_LIVE}"`,
   });
-  const res: any = await runPublicCheck("https://down.example.com", { db: d.client() as any, ipHash: "e".repeat(64) });
+  const res: any = await runPublicCheck("https://down.example.com", { db: d.client() as any, ipHash: "e".repeat(64), claim: CLAIM });
   const crm = { send: async () => ({ ok: false, error: "503" }) };
   const r: any = await unlockPublicReport({ id: res.id, email: "a@down.example.com" }, { db: d.client() as any, crm });
   assert.equal(r.ok, true);
@@ -221,4 +240,55 @@ test("connectHubNotifier signs the body and posts to the auditkit_check source",
   assert.equal(calls[0].url, "https://hub.example.com/api/public/webhooks/intake/auditkit_check");
   const expected = createHmac("sha256", "k3y").update(calls[0].init.body).digest("hex");
   assert.equal(calls[0].init.headers["x-webhook-signature"], expected);
+});
+
+test("public check: a site is never contacted until the visitor proves they control it", async () => {
+  const run = (d: FakeDb, claim: string) =>
+    runPublicCheck("https://www.example.com", { db: d.client() as any, ipHash: "p".repeat(64), claim }) as Promise<any>;
+  // No record, and someone else's record (readable by anyone in DNS).
+  for (const published of [null, "cd".repeat(32)]) {
+    const d = db();
+    const calls = stubFetch(() => text("x"), published);
+    const res = await run(d, CLAIM);
+    assert.equal(res.ok, false);
+    assert.equal(res.proof.recordName, "_auditkit-check.example.com");
+    assert.equal(calls.length, 0);
+    assert.equal(d.rows("public_checks").length, 0);
+  }
+  // DNS unavailable fails closed.
+  const d = db();
+  const calls = rawStubFetch(
+    (url) => (/type=TXT/.test(url) ? text("down", 503) : undefined),
+    { answersDns: true },
+  );
+  assert.equal((await run(d, CLAIM)).ok, false);
+  assert.equal(calls.length, 0);
+});
+
+test("public check: proof for one site doesn't let redirects or scripts reach another", async () => {
+  const d = db();
+  const calls = stubFetch((url) =>
+    url === "https://app.example.com/"
+      ? text(`<script src="https://victim.test/a.js"></script><script src="/b.js"></script>`)
+      : url === "https://app.example.com/b.js"
+        ? text("", 302, { location: "https://victim.test/b.js" })
+        : text("x"),
+  );
+  const res: any = await runPublicCheck("https://app.example.com", { db: d.client() as any, ipHash: "q".repeat(64), claim: CLAIM });
+  assert.equal(res.ok, true);
+  assert.equal(res.summary.complete, false);
+  assert.ok(!calls.some((u) => u.includes("victim.test")), calls.join());
+
+  const moved = stubFetch(() => text("", 302, { location: "https://victim.test/" }));
+  const res2: any = await runPublicCheck("https://app.example.com", { db: d.client() as any, ipHash: "r".repeat(64), claim: CLAIM });
+  assert.match(res2.error, /redirects to a different domain/);
+  assert.deepEqual(moved, ["https://app.example.com/"]);
+});
+
+test("public check: proof covers a domain, never an IP address or a top-level domain", () => {
+  assert.equal(proofScope("www.example.com"), "example.com");
+  assert.equal(proofScope("app.example.com"), "app.example.com");
+  assert.equal(proofScope("www.com"), "www.com");
+  assert.equal(proofScope("93.184.216.34"), null);
+  assert.equal(proofScope("[2606:4700::1111]"), null);
 });

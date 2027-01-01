@@ -172,7 +172,7 @@ function isBlockedHostname(host: string): boolean {
 async function dohResolveVia(
   endpoint: string,
   name: string,
-  type: "A" | "AAAA",
+  type: "A" | "AAAA" | "TXT",
 ): Promise<string[] | null> {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 6000);
@@ -192,7 +192,7 @@ async function dohResolveVia(
     }
     const json = (await r.json()) as { Answer?: { data: string; type: number }[]; Status?: number };
     if (typeof json.Status === "number" && json.Status !== 0 && json.Status !== 3) return null;
-    const wanted = type === "A" ? 1 : 28;
+    const wanted = { A: 1, TXT: 16, AAAA: 28 }[type];
     return (json.Answer ?? []).filter((a) => a.type === wanted).map((a) => a.data);
   } catch {
     return null;
@@ -217,6 +217,18 @@ async function dohResolve(name: string, type: "A" | "AAAA"): Promise<string[] | 
     if (res.length > 0) break;
   }
   return sawResolver ? collected : null;
+}
+
+/**
+ * TXT values for a name, gathered from every resolver so one that still caches
+ * "no such record" can't hide a newly added one. Null when none could answer.
+ */
+export async function resolveTxt(name: string): Promise<string[] | null> {
+  const answers = await Promise.all(DOH_ENDPOINTS.map((e) => dohResolveVia(e, name, "TXT")));
+  const usable = answers.filter((a): a is string[] => a !== null);
+  if (usable.length === 0) return null;
+  // Long values arrive as several quoted strings that belong together.
+  return usable.flat().map((v) => v.replace(/"\s+"/g, "").replace(/^"|"$/g, ""));
 }
 
 /**

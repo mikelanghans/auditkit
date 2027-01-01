@@ -2,6 +2,8 @@
 // TanStack runtime so tests can run it with an in-memory database.
 //
 // What a visitor can learn from this tool is limited on purpose:
+// - Nothing is fetched until the visitor proves they control the site with a
+//   DNS record, and then only from that site and its subdomains.
 // - Only public, internet-facing pages are fetched (SSRF guard, fail closed).
 // - Before an email is given: counts by severity and the kind of key only.
 // - After: the masked key, where it was found, and how to fix it. The full
@@ -18,6 +20,13 @@ import {
 import { assertSafeOutboundUrl, SSRFBlockedError, safeFetch } from "./ssrf-guard";
 import { buildOwnerAlert, buildReportEmail, type OutgoingEmail } from "./public-check-email";
 import type { CrmNotifier } from "./crm-intake";
+import {
+  expectedProof,
+  isValidClaim,
+  proofScope,
+  verifyProof,
+  type OwnershipProof,
+} from "./public-check-proof";
 
 export const PUBLIC_CHECK_UA =
   "AuditKit-PublicCheck/1.0 (security check requested by a site visitor)";
@@ -36,7 +45,7 @@ export type PublicCheckTeaser = { label: string; severity: Severity }[];
 
 export type StartResult =
   | { ok: true; id: string; summary: PublicCheckSummary; teaser: PublicCheckTeaser }
-  | { ok: false; error: string };
+  | { ok: false; error: string; proof?: OwnershipProof };
 
 export type ReportResult =
   | {
@@ -88,7 +97,7 @@ export function normalizePublicUrl(raw: string): URL | null {
 
 export async function runPublicCheck(
   rawUrl: string,
-  deps: { db: Db; ipHash: string },
+  deps: { db: Db; ipHash: string; claim: string },
 ): Promise<StartResult> {
   const url = normalizePublicUrl(rawUrl);
   if (!url) return { ok: false, error: "Enter a full website address, like https://yourapp.com." };
@@ -104,6 +113,23 @@ export async function runPublicCheck(
       };
     throw e;
   }
+
+  const scope = proofScope(url.hostname);
+  if (!scope)
+    return { ok: false, error: "Enter the site's domain name, not its IP address." };
+  if (!isValidClaim(deps.claim))
+    return { ok: false, error: "Something went wrong. Reload the page and try again." };
+  const proof = await expectedProof(scope, deps.claim);
+  const proven = await verifyProof(proof);
+  if (proven !== "verified")
+    return {
+      ok: false,
+      proof,
+      error:
+        proven === "missing"
+          ? `We couldn't find the DNS record for ${scope} yet. New records can take a few minutes to appear.`
+          : "We couldn't read DNS records right now. Please try again shortly.",
+    };
 
   const { data: slot, error: slotErr } = await deps.db.rpc("begin_public_check", {
     p_ip_hash: deps.ipHash,
@@ -130,7 +156,7 @@ export async function runPublicCheck(
     const res = await safeFetch(
       url.toString(),
       { headers: { "user-agent": PUBLIC_CHECK_UA, accept: "text/html" } },
-      { timeoutMs: 10_000, maxBodyBytes: 2_000_000 },
+      { timeoutMs: 10_000, maxBodyBytes: 2_000_000, allowHosts: [scope] },
     );
     if (!res.ok) {
       await res.body?.cancel().catch(() => {});
@@ -142,7 +168,9 @@ export async function runPublicCheck(
   } catch (e: any) {
     const msg =
       e instanceof SSRFBlockedError
-        ? "We can only check public websites."
+        ? /not in the allowed host list/.test(e.message)
+          ? `${url.hostname} redirects to a different domain. Check that domain instead.`
+          : "We can only check public websites."
         : `Couldn't load ${url.hostname}: ${e?.message ?? "request failed"}`;
     return await fail(msg);
   }
@@ -153,6 +181,7 @@ export async function runPublicCheck(
     maxBytesPerFile: 8_000_000,
     userAgent: PUBLIC_CHECK_UA,
     totalBudgetMs: 40_000,
+    allowHosts: [scope],
   });
   const findings = scanForSecrets(sources);
   const counts = countBySeverity(findings);

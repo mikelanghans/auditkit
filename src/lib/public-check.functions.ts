@@ -3,6 +3,7 @@
 // matters is enforced in the database (begin_public_check).
 import { createServerFn } from "@tanstack/react-start";
 import { runPublicCheck, unlockPublicReport } from "./public-check-core";
+import { isValidClaim } from "./public-check-proof";
 
 /** Keyed hash of the requester's IP, so rate limits work without storing IPs. */
 async function requesterHash(): Promise<string> {
@@ -29,15 +30,16 @@ async function requesterHash(): Promise<string> {
 }
 
 export const startPublicCheck = createServerFn({ method: "POST" })
-  .inputValidator((input: { url: string }) => {
+  .inputValidator((input: { url: string; claim: string }) => {
     if (!input || typeof input.url !== "string" || input.url.length > 2048)
       throw new Error("url required");
-    return { url: input.url };
+    if (!isValidClaim(input.claim)) throw new Error("claim required");
+    return { url: input.url, claim: input.claim };
   })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const ipHash = await requesterHash();
-    return runPublicCheck(data.url, { db: supabaseAdmin as any, ipHash });
+    return runPublicCheck(data.url, { db: supabaseAdmin as any, ipHash, claim: data.claim });
   });
 
 export const getPublicReport = createServerFn({ method: "POST" })
