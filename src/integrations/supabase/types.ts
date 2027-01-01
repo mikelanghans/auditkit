@@ -19,6 +19,7 @@ export type Database = {
           added_at: string
           email: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           email: string
@@ -31,11 +32,11 @@ export type Database = {
       }
       architectural_findings: {
         Row: {
-          affected_files: Json
+          affected_files: NonNullable<Json>
           audit_id: string
           created_at: string
           explanation: string | null
-          fix_steps: Json
+          fix_steps: NonNullable<Json>
           id: string
           include_in_report: boolean
           recommendation: string | null
@@ -43,12 +44,13 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          affected_files?: Json
+          affected_files?: NonNullable<Json>
           audit_id: string
           created_at?: string
           explanation?: string | null
-          fix_steps?: Json
+          fix_steps?: NonNullable<Json>
           id?: string
           include_in_report?: boolean
           recommendation?: string | null
@@ -57,11 +59,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          affected_files?: Json
+          affected_files?: NonNullable<Json>
           audit_id?: string
           created_at?: string
           explanation?: string | null
-          fix_steps?: Json
+          fix_steps?: NonNullable<Json>
           id?: string
           include_in_report?: boolean
           recommendation?: string | null
@@ -83,7 +85,7 @@ export type Database = {
         Row: {
           actor: string
           audit_id: string
-          data: Json
+          data: NonNullable<Json>
           entity: string
           entity_id: string | null
           event: string
@@ -93,10 +95,11 @@ export type Database = {
           row_hash: string
           seq: number
         }
+        ComputedFields: never
         Insert: {
           actor: string
           audit_id: string
-          data?: Json
+          data?: NonNullable<Json>
           entity: string
           entity_id?: string | null
           event: string
@@ -109,7 +112,7 @@ export type Database = {
         Update: {
           actor?: string
           audit_id?: string
-          data?: Json
+          data?: NonNullable<Json>
           entity?: string
           entity_id?: string | null
           event?: string
@@ -150,6 +153,7 @@ export type Database = {
           status: Database["public"]["Enums"]["finding_status"] | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ai_assisted?: boolean
           audit_id: string
@@ -231,6 +235,7 @@ export type Database = {
           source: string
           version: string
         }
+        ComputedFields: never
         Insert: {
           audit_id: string
           name: string
@@ -268,6 +273,7 @@ export type Database = {
           scanners: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alert_email?: boolean
           audit_id: string
@@ -322,6 +328,7 @@ export type Database = {
           updated_at: string
           write_tests_allowed: boolean
         }
+        ComputedFields: never
         Insert: {
           audit_id: string
           authorization_ref?: string | null
@@ -364,10 +371,11 @@ export type Database = {
           in_scope: boolean
           kind: string
           label: string | null
-          meta: Json
+          meta: NonNullable<Json>
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           audit_id: string
           created_at?: string
@@ -375,7 +383,7 @@ export type Database = {
           in_scope?: boolean
           kind: string
           label?: string | null
-          meta?: Json
+          meta?: NonNullable<Json>
           updated_at?: string
           value: string
         }
@@ -386,7 +394,7 @@ export type Database = {
           in_scope?: boolean
           kind?: string
           label?: string | null
-          meta?: Json
+          meta?: NonNullable<Json>
           updated_at?: string
           value?: string
         }
@@ -412,6 +420,7 @@ export type Database = {
           source: string
           started_at: string
         }
+        ComputedFields: never
         Insert: {
           audit_id: string
           category?: string
@@ -465,6 +474,7 @@ export type Database = {
           updated_at: string
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           built_with?: string | null
           checklist_frozen_at?: string | null
@@ -522,6 +532,7 @@ export type Database = {
           control_title: string
           framework: string
         }
+        ComputedFields: never
         Insert: {
           checklist_item_id: string
           control_id: string
@@ -557,6 +568,7 @@ export type Database = {
           title: string
           what_to_look_for: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           checklist_key?: string | null
@@ -593,6 +605,7 @@ export type Database = {
           updated_at: string
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -639,6 +652,7 @@ export type Database = {
           uses_ai_features: boolean
           websites: string[]
         }
+        ComputedFields: never
         Insert: {
           annual_revenue_range?: string | null
           contact_email?: string | null
@@ -686,7 +700,7 @@ export type Database = {
           fingerprint: string
           id: string
           include_in_report: boolean
-          raw: Json
+          raw: NonNullable<Json>
           remediation: Json | null
           review_state: string
           reviewer_note: string | null
@@ -698,6 +712,7 @@ export type Database = {
           validation_plan: Json | null
           verdict: string
         }
+        ComputedFields: never
         Insert: {
           audit_id: string
           blockers?: Json | null
@@ -708,7 +723,7 @@ export type Database = {
           fingerprint: string
           id?: string
           include_in_report?: boolean
-          raw: Json
+          raw: NonNullable<Json>
           remediation?: Json | null
           review_state?: string
           reviewer_note?: string | null
@@ -730,7 +745,7 @@ export type Database = {
           fingerprint?: string
           id?: string
           include_in_report?: boolean
-          raw?: Json
+          raw?: NonNullable<Json>
           remediation?: Json | null
           review_state?: string
           reviewer_note?: string | null
@@ -794,6 +809,7 @@ export type Database = {
           started_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           agents_used?: number | null
           audit_id: string
@@ -876,6 +892,7 @@ export type Database = {
           storage_path: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           audit_id: string
           captured_at?: string
@@ -948,6 +965,7 @@ export type Database = {
           performed_by: string | null
           scan_result: Json | null
         }
+        ComputedFields: never
         Insert: {
           after_status?: string | null
           audit_id: string
@@ -998,6 +1016,7 @@ export type Database = {
           run_id: string
           sealed: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -1029,8 +1048,8 @@ export type Database = {
           finished_at: string | null
           id: string
           key: string
-          meta: Json
-          output: Json
+          meta: NonNullable<Json>
+          output: NonNullable<Json>
           position: number
           reason: string | null
           run_id: string
@@ -1040,6 +1059,7 @@ export type Database = {
           status: string
           target: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           audit_id: string
@@ -1048,8 +1068,8 @@ export type Database = {
           finished_at?: string | null
           id?: string
           key: string
-          meta?: Json
-          output?: Json
+          meta?: NonNullable<Json>
+          output?: NonNullable<Json>
           position: number
           reason?: string | null
           run_id: string
@@ -1067,8 +1087,8 @@ export type Database = {
           finished_at?: string | null
           id?: string
           key?: string
-          meta?: Json
-          output?: Json
+          meta?: NonNullable<Json>
+          output?: NonNullable<Json>
           position?: number
           reason?: string | null
           run_id?: string
@@ -1103,6 +1123,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -1137,6 +1158,7 @@ export type Database = {
           summary: Json | null
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -1190,6 +1212,7 @@ export type Database = {
           status: string
           stored: boolean
         }
+        ComputedFields: never
         Insert: {
           audit_id: string
           change?: string | null
@@ -1264,11 +1287,12 @@ export type Database = {
           scanner: string
           started_at: string
           status: string
-          summary: Json
+          summary: NonNullable<Json>
           target: string | null
           trigger: string
           workflow_instance: string | null
         }
+        ComputedFields: never
         Insert: {
           audit_id: string
           created_by?: string
@@ -1279,7 +1303,7 @@ export type Database = {
           scanner: string
           started_at?: string
           status?: string
-          summary?: Json
+          summary?: NonNullable<Json>
           target?: string | null
           trigger?: string
           workflow_instance?: string | null
@@ -1294,7 +1318,7 @@ export type Database = {
           scanner?: string
           started_at?: string
           status?: string
-          summary?: Json
+          summary?: NonNullable<Json>
           target?: string | null
           trigger?: string
           workflow_instance?: string | null
@@ -1337,6 +1361,7 @@ export type Database = {
           suggested_title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           advisory_url?: string | null
           approved_checklist_item_id?: string | null
@@ -1394,6 +1419,7 @@ export type Database = {
           kind: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           day: string
@@ -1415,6 +1441,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1445,8 +1472,8 @@ export type Database = {
         Returns: undefined
       }
       _audit_alive: { Args: { p_audit: string }; Returns: boolean }
-      _checklist_snapshot: { Args: never; Returns: Json }
-      am_i_app_owner: { Args: never; Returns: boolean }
+      _checklist_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
+      am_i_app_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       audit_event_hash: {
         Args: {
           p_actor: string
@@ -1476,7 +1503,10 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_app_owner_session: { Args: never; Returns: boolean }
+      is_app_owner_session: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       log_report_export: {
         Args: {
           p_audit: string
