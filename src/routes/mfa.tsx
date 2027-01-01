@@ -19,6 +19,17 @@ type Step =
   | { kind: "enroll"; factorId: string; qr: string; secret: string }
   | { kind: "verify"; factorId: string };
 
+/** Only a real mismatch may say "didn't match"; anything else isn't the code's fault. */
+function mfaErrorMessage(error: { code?: string | undefined; status?: number | undefined }) {
+  if (error.code === "mfa_verification_failed")
+    return "That code didn't match. Use the newest code for AuditKit in your authenticator app.";
+  if (error.code === "mfa_challenge_expired") return "That took too long. Enter the newest code.";
+  if (error.status === 429) return "Too many tries. Wait a few minutes, then try again.";
+  if (error.status === 401 || error.status === 403 || error.code === "session_not_found")
+    return "Your sign-in has expired. Sign out below, then sign in again.";
+  return "We couldn't check your code — the problem is on our side, not your code. Try again in a moment.";
+}
+
 function MfaPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState<Step>({ kind: "loading" });
@@ -80,7 +91,8 @@ function MfaPage() {
     setBusy(false);
     if (error) {
       setCode("");
-      return toast.error("That code didn't match. Check your authenticator app and try again.");
+      console.error("Two-factor check failed", error.code, error.status, error.message);
+      return toast.error(mfaErrorMessage(error));
     }
     toast.success(step.kind === "enroll" ? "Two-factor login is on." : "Verified.");
     navigate({ to: "/dashboard", replace: true });
