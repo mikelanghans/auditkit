@@ -207,7 +207,7 @@ export function AuditTargetsPanel({
                       <div className="min-w-0 flex-1">
                         <div className={`text-xs font-mono truncate ${t.in_scope ? "" : "line-through text-muted-foreground"}`}>{t.value}</div>
                         {(t.label || (t.meta as any)?.prompt_field) && (
-                          <div className="text-[11px] text-muted-foreground truncate">
+                          <div className="text-xs text-muted-foreground truncate">
                             {t.label}
                             {(t.meta as any)?.prompt_field ? `${t.label ? " · " : ""}prompt field "${(t.meta as any).prompt_field}"` : ""}
                             {(t.meta as any)?.messages_field ? ` · conversation field "${(t.meta as any).messages_field}"` : ""}

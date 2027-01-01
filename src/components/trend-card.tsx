@@ -102,11 +102,11 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
                   dataKey={k}
                   position="right"
                   offset={10}
-                  className="fill-foreground text-[11px]"
+                  className="fill-foreground text-xs"
                   formatter={(v: number) => v}
                   content={(props: any) =>
                     props.index === last ? (
-                      <text x={props.x + 10} y={props.y + (endOffset[k] ?? 0)} dy={4} className="fill-muted-foreground text-[11px]">
+                      <text x={props.x + 10} y={props.y + (endOffset[k] ?? 0)} dy={4} className="fill-muted-foreground text-xs">
                         {config[k].label} {props.value}
                       </text>
                     ) : null

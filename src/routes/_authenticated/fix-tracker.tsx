@@ -16,9 +16,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/fix-tracker")({
   head: () => ({
     meta: [
-      { title: "Fix Tracker — AuditKit" },
+      { title: "Fix Tracker | AuditKit" },
       { name: "description", content: "Log progress on each generated fix and mark it done once applied." },
-      { property: "og:title", content: "Fix Tracker — AuditKit" },
+      { property: "og:title", content: "Fix Tracker | AuditKit" },
       { property: "og:description", content: "Log progress on each generated fix and mark it done once applied." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/fix-tracker")({
 const STAGES = [
   { v: "open", label: "Not started" },
   { v: "in_progress", label: "In progress" },
-  { v: "fixed_pending_retest", label: "Applied — needs re-check" },
+  { v: "fixed_pending_retest", label: "Applied, needs re-check" },
   { v: "wont_fix", label: "Won't fix" },
 ] as const;
 
@@ -151,7 +151,7 @@ function FixTracker() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Fix Tracker</h1>
+        <h1 className="page-title">Fix Tracker</h1>
         <p className="text-sm text-muted-foreground">
           Every issue you've generated a fix for. Log progress as you go and mark it done once applied.
         </p>
@@ -253,7 +253,7 @@ function FixCard({ f, notes, busy, onStage, onNote, onDone, onReopen }: {
         <ul className="mt-4 space-y-2 border-t pt-3">
           {notes.map((n, i) => (
             <li key={i} className="text-sm">
-              <span className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(n.created_at), { addSuffix: true })} — </span>
+              <span className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}: </span>
               {n.evidence_text}
             </li>
           ))}

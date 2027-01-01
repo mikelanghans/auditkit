@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Download, Copy, Check, RefreshCw, Wand2, Loader2, ListChecks } from "lucide-react";
+import { ArrowLeft, Download, Copy, Check, RefreshCw, Wrench, Loader2, ListChecks } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { generateRemediationSteps } from "@/lib/remediation-steps.functions";
 import { SeverityBadge } from "@/components/severity-badge";
@@ -19,7 +19,7 @@ import { todayLocal, REMEDIATION_LABEL } from "@/lib/finding-lifecycle";
 import { buildFixPlan, fixPlanMarkdown, TOOL_LABEL, type FixTool } from "@/lib/fix-plan";
 
 export const Route = createFileRoute("/_authenticated/audits/$id/fixes")({
-  head: () => ({ meta: [{ title: "Fix plan — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Fix plan | AuditKit" }] }),
   component: FixPlanPage,
 });
 
@@ -143,7 +143,7 @@ function FixPlanPage() {
     setRetesting(itemId);
     try {
       const res: any = await resolve({ data: { auditId: id, checklistItemId: itemId, mode: "automated" } });
-      if (res.ok) toast.success(res.alreadyResolved ? "Already resolved" : "Fixed — re-scan passed");
+      if (res.ok) toast.success(res.alreadyResolved ? "Already resolved" : "Fixed: re-scan passed");
       else toast.error(res.reason ?? "Still failing");
       await qc.invalidateQueries({ queryKey: findingsKey });
       await qc.invalidateQueries({ queryKey: ["findings", id] });
@@ -201,7 +201,7 @@ function FixPlanPage() {
       </div>
 
       <div>
-        <h1 className="text-2xl font-semibold">Fix plan</h1>
+        <h1 className="page-title">Fix plan</h1>
         <p className="text-sm text-muted-foreground">
           {audit.data?.title}{audit.data?.client?.name ? ` · ${audit.data.client.name}` : ""}. Open issues, most urgent first, each with a prompt for the client's coding tool. Prompts are AI-written starting points; an issue is only fixed when its re-test passes. Accepted risks are left out.
         </p>
@@ -226,7 +226,7 @@ function FixPlanPage() {
         </div>
         {missing > 0 && (
           <Button variant="outline" size="sm" disabled={!!filling} onClick={fillMissing}>
-            {filling ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Wand2 className="h-4 w-4 mr-1" />}
+            {filling ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Wrench className="h-4 w-4 mr-1" />}
             {filling ? `Generating ${filling.done}/${filling.total}…` : `Generate ${missing} missing prompt${missing === 1 ? "" : "s"}`}
           </Button>
         )}
@@ -299,7 +299,7 @@ function FixPlanPage() {
                 {steps[p.id] && (
                   <div className="rounded-md border border-primary/30 bg-primary/5 p-3 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium uppercase tracking-wide text-primary flex items-center gap-1">
+                      <span className="text-xs font-medium text-primary flex items-center gap-1">
                         <ListChecks className="h-3.5 w-3.5" /> AI remediation steps
                       </span>
                       {steps[p.id].ok && (

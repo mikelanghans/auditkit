@@ -89,7 +89,7 @@ export function DeleteAuditButton({
           <AlertDialogAction
             disabled={del.isPending}
             onClick={(e) => { e.preventDefault(); del.mutate(); }}
-            className="bg-status-fail text-white hover:bg-status-fail/90"
+            className="bg-status-fail text-primary-foreground hover:bg-status-fail/90"
           >
             {del.isPending ? <><Loader2 className="h-4 w-4 mr-1 animate-spin" /> Deleting…</> : <><Trash2 className="h-4 w-4 mr-1" /> Delete audit</>}
           </AlertDialogAction>

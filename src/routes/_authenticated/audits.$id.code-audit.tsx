@@ -19,7 +19,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/audits/$id/code-audit")({
-  head: () => ({ meta: [{ title: "Deep code audit — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Deep code audit | AuditKit" }] }),
   component: CodeAuditPage,
 });
 
@@ -30,11 +30,11 @@ const PROFILE_HELP: Record<CodeAuditProfile, string> = {
 };
 
 const SEV_STYLE: Record<string, string> = {
-  critical: "bg-red-600 text-white",
-  high: "bg-orange-500 text-white",
-  medium: "bg-amber-400 text-black",
-  low: "bg-slate-200 text-slate-800",
-  informational: "bg-slate-100 text-slate-700",
+  critical: "bg-sev-critical text-primary-foreground",
+  high: "bg-sev-high text-primary-foreground",
+  medium: "bg-marker text-marker-foreground",
+  low: "bg-muted text-muted-foreground",
+  informational: "bg-muted text-muted-foreground",
 };
 
 const RUN_TONE: Record<string, string> = {
@@ -171,8 +171,7 @@ function CodeAuditPage() {
         >
           <ArrowLeft className="h-4 w-4 mr-1" /> Back to audit
         </Link>
-        <h1 className="mt-2 text-2xl font-bold flex items-center gap-2">
-          <FileSearch className="h-6 w-6" /> Deep code audit
+        <h1 className="mt-2 page-title"> Deep code audit
         </h1>
         <p className="text-sm text-muted-foreground max-w-3xl">
           Runs Cloudflare&apos;s security-audit workflow over the client&apos;s repository in an
@@ -213,7 +212,7 @@ function CodeAuditPage() {
               value={token}
               onChange={(e) => setToken(e.target.value)}
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Used once to clone, encrypted in transit to the runner, never stored.
             </p>
           </div>
@@ -264,7 +263,7 @@ function CodeAuditPage() {
 
       {(runs.data ?? []).length > 0 && (
         <Card className="p-0 overflow-hidden">
-          <div className="px-4 py-2 border-b text-xs uppercase tracking-wide text-muted-foreground">
+          <div className="px-4 py-2 border-b text-xs text-muted-foreground">
             Runs
           </div>
           <ul className="divide-y">
@@ -443,11 +442,11 @@ function RunDetail({ run, auditId }: { run: Run; auditId: string }) {
               <ul className="mt-2 space-y-1 text-xs">
                 {(cov.units ?? []).map((u, i) => (
                   <li key={i} className="flex gap-2">
-                    <Badge variant="outline" className="text-[10px] capitalize">
+                    <Badge variant="outline" className="text-xs capitalize">
                       {u.status}
                     </Badge>
                     <span>
-                      <span className="font-medium">{u.surface}</span> — {u.attack_class}
+                      <span className="font-medium">{u.surface}</span>: {u.attack_class}
                     </span>
                   </li>
                 ))}
@@ -550,27 +549,27 @@ function FindingGroup({
               <CollapsibleContent className="mt-2 space-y-2">
                 {f.root_cause && (
                   <div>
-                    <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    <div className="text-xs text-muted-foreground">
                       Root cause
                     </div>
                     <p className="text-sm whitespace-pre-wrap">{f.root_cause}</p>
                   </div>
                 )}
                 <div>
-                  <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                  <div className="text-xs text-muted-foreground">
                     Trace
                   </div>
                   <Pre value={f.trace} />
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                  <div className="text-xs text-muted-foreground">
                     Evidence
                   </div>
                   <Pre value={f.evidence} />
                 </div>
                 {f.remediation && (
                   <div>
-                    <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    <div className="text-xs text-muted-foreground">
                       Fix
                     </div>
                     <Pre value={f.remediation} />
@@ -578,7 +577,7 @@ function FindingGroup({
                 )}
                 {f.blockers && (
                   <div>
-                    <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    <div className="text-xs text-muted-foreground">
                       Blocked on
                     </div>
                     <Pre value={f.blockers} />
@@ -586,7 +585,7 @@ function FindingGroup({
                 )}
                 {f.validation_plan && (
                   <div>
-                    <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                    <div className="text-xs text-muted-foreground">
                       Validation plan (owner check)
                     </div>
                     <Pre value={f.validation_plan} />
@@ -611,7 +610,7 @@ function FindingGroup({
                   <option value="">Map to checklist item (marks it failing)…</option>
                   {checklist.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.category} — {c.title}
+                      {c.category}: {c.title}
                     </option>
                   ))}
                 </select>

@@ -85,7 +85,7 @@ export function SupabaseScanDialog({
         return;
       }
       toast.success(
-        `Supabase scan complete — ${res.passes} pass, ${res.fails} fail${res.inconclusive ? `, ${res.inconclusive} couldn't verify` : ""}`,
+        `Supabase scan complete: ${res.passes} pass, ${res.fails} fail${res.inconclusive ? `, ${res.inconclusive} couldn't verify` : ""}`,
         {
           id: tid,
           description: `${res.project} · ${res.tablesProbed}${res.tablesDiscovered > res.tablesProbed ? ` of ${res.tablesDiscovered}` : ""} tables probed${res.probeErrors ? ` · ${res.probeErrors} probe error(s)` : ""}${res.bundleMatches > 0 ? ` · ⚠ key found in bundle` : ""}`,
@@ -206,7 +206,7 @@ export function SupabaseScanDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="sb-srv">Service Role Key <span className="text-status-fail font-normal">(secret — discarded after scan)</span></Label>
+              <Label htmlFor="sb-srv">Service Role Key <span className="text-status-fail font-normal">(secret, discarded after scan)</span></Label>
               <Input
                 id="sb-srv"
                 type="password"
@@ -240,7 +240,7 @@ export function SupabaseScanDialog({
               </p>
             ) : (
               <p className="text-xs text-status-na">
-                No website URL provided — bundle scan and service-role-exposure check will be skipped.
+                No website URL provided, so the bundle scan and service-role-exposure check will be skipped.
               </p>
             )}
 
@@ -278,7 +278,7 @@ export function SupabaseScanDialog({
             </ol>
           </div>
           <DialogFooter>
-            <Button onClick={() => setShowRotate(false)} className="bg-status-fail text-white hover:bg-status-fail/90">
+            <Button onClick={() => setShowRotate(false)} className="bg-status-fail text-primary-foreground hover:bg-status-fail/90">
               I've rotated the key
             </Button>
           </DialogFooter>

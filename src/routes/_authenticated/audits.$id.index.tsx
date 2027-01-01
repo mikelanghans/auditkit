@@ -18,7 +18,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, FileText, Check, X, Minus, CheckCircle2, CircleHelp, Shield, Radar, Loader2, Github, Filter, Circle, Sparkles, GitBranch, Package, ExternalLink, Brain, Bot, RefreshCw, ChevronDown, ClipboardCheck, History, RotateCcw, FileSearch } from "lucide-react";
+import { ArrowLeft, FileText, Check, X, Minus, CheckCircle2, CircleHelp, Radar, Loader2, Github, Filter, Circle, ScanSearch, GitBranch, Package, ExternalLink, Layers, MessagesSquare, RefreshCw, ChevronDown, ClipboardCheck, History, RotateCcw, FileSearch } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 import { Badge } from "@/components/ui/badge";
@@ -50,7 +50,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 
 export const Route = createFileRoute("/_authenticated/audits/$id/")({
-  head: () => ({ meta: [{ title: "Audit — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Audit | AuditKit" }] }),
   component: AuditView,
 });
 
@@ -266,7 +266,7 @@ function AuditView() {
       clearAllCachedRepoTokens();
       qc.invalidateQueries({ queryKey: ["audit", id] });
       qc.invalidateQueries({ queryKey: ["audits"] });
-      toast.success("Audit marked complete — session GitHub tokens cleared");
+      toast.success("Audit marked complete. Session GitHub tokens cleared");
       navigate({ to: "/audits/$id/report", params: { id } });
     },
   });
@@ -298,7 +298,7 @@ function AuditView() {
       <BackLink />
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{audit.data?.title}</h1>
+          <h1 className="page-title">{audit.data?.title}</h1>
           <p className="text-sm text-muted-foreground inline-flex items-center gap-2">
             <span>
               {(audit.data as any)?.client?.name} · <span className="capitalize">{audit.data?.status.replace("_", " ")}</span>
@@ -310,7 +310,7 @@ function AuditView() {
               >
                 <Github className="h-3 w-3" />
                 <span className="h-1.5 w-1.5 rounded-full bg-status-pass" />
-                <span className="text-[10px] uppercase tracking-wide">
+                <span className="text-xs">
                   GitHub{savedRepos.length > 1 ? ` ×${savedRepos.length}` : ""}
                 </span>
               </span>
@@ -359,7 +359,7 @@ function AuditView() {
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-6">
-        <aside className="bg-sidebar border border-sidebar-border rounded-lg p-2 h-fit sticky top-4">
+        <aside className="bg-sidebar border border-sidebar-border rounded-lg p-2 h-fit md:sticky md:top-4">
           {categories.map((c) => {
             const p = c.total ? Math.round((c.done / c.total) * 100) : 0;
             const active = c.name === currentCat;
@@ -372,8 +372,8 @@ function AuditView() {
                   active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-sidebar-accent/50",
                 )}
               >
-                <div className="flex items-center justify-between text-sm font-medium gap-2">
-                  <span className="truncate">{c.name}</span>
+                <div className="flex items-center justify-between gap-2 text-sm font-medium md:flex-col md:items-start md:gap-0.5">
+                  <span>{c.name}</span>
                   <div className="flex items-center gap-1.5 shrink-0">
                     {c.fail > 0 && (
                       <span className="inline-flex items-center gap-0.5 text-xs font-medium text-status-fail">
@@ -417,7 +417,7 @@ function AuditView() {
                 <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-data-[state=closed]:-rotate-90" />
               </CollapsibleTrigger>
               <CollapsibleContent>
-                <div className="space-y-3 p-4 pt-0 border-t border-border/60">
+                <div className="space-y-4 p-5 border-t">
                   <ShieldScanBanner
                     auditId={id}
                     appUrl={(audit.data as any)?.website_url ?? null}
@@ -460,7 +460,7 @@ function AuditView() {
                       }, 50);
                     };
                     return (
-                      <Card className="p-4 border-l-4 border-l-primary/60 bg-primary/[0.02]">
+                      <Card className="p-4">
                         <div className="flex items-center gap-2 mb-3">
                           <CheckCircle2 className="h-4 w-4 text-status-pass shrink-0" />
                           <div className="font-medium text-sm">Automated scan results</div>
@@ -528,7 +528,7 @@ function AuditView() {
 
                         {failedItems.length > 0 && (
                           <div className="mt-4 pt-3 border-t border-border/60">
-                            <div className="text-xs font-medium text-muted-foreground mb-1.5 uppercase tracking-wide">
+                            <div className="text-xs font-medium text-muted-foreground mb-1.5">
                               Jump to failure ({failedItems.length} across all scans)
                             </div>
                             <ul className="space-y-1">
@@ -614,7 +614,7 @@ function AuditView() {
                 <Minus className="h-3.5 w-3.5 mr-1 text-status-na" /> N/A
               </ToggleGroupItem>
               <ToggleGroupItem value="inconclusive" aria-label="Couldn't verify" className="text-xs">
-                <CircleHelp className="h-3.5 w-3.5 mr-1 text-amber-600" /> Couldn't verify
+                <CircleHelp className="h-3.5 w-3.5 mr-1 text-status-warn" /> Couldn't verify
               </ToggleGroupItem>
               <ToggleGroupItem value="resolved" aria-label="Resolved" className="text-xs">
                 <CheckCircle2 className="h-3.5 w-3.5 mr-1 text-status-pass" /> Resolved
@@ -719,7 +719,7 @@ function ShieldScanBanner({
       const res = await scan({ data: { auditId } });
       setProgress(100);
       toast.success(
-        `Surface scan complete — ${res.passes} passed, ${res.fails} failed, ${res.warnings} warnings`,
+        `Surface scan complete: ${res.passes} passed, ${res.fails} failed, ${res.warnings} warnings`,
         { id: tid, description: res.target },
       );
       const at = new Date().toISOString();
@@ -736,12 +736,9 @@ function ShieldScanBanner({
   const surfaceHasRun = hasScanned || surfaceLR.hasRun;
 
   return (
-    <Card className="p-4 border-l-4 border-l-primary bg-primary/[0.03]">
+    <Card className="border-0">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="rounded-md bg-primary/10 p-2 shrink-0">
-            <Shield className="h-5 w-5 text-primary" />
-          </div>
           <div className="min-w-0">
             <h3 className="font-semibold leading-tight">SHIELD Surface Scan</h3>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -762,7 +759,7 @@ function ShieldScanBanner({
               ) : surfaceHasRun ? (
                 <><Radar className="h-4 w-4 mr-1" /> Re-scan Surface</>
               ) : (
-                <><Sparkles className="h-4 w-4 mr-1" /> Run Surface Scan</>
+                <><ScanSearch className="h-4 w-4 mr-1" /> Run Surface Scan</>
               )}
             </Button>
             <LastRunBadge ts={surfaceLR.lastRunAt} />
@@ -792,7 +789,7 @@ function ShieldScanBanner({
       )}
       {hasScanned && !pending && (
         <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1.5">
-          <CheckCircle2 className="h-3.5 w-3.5 text-status-pass" /> Scan complete — items marked with the “Auto-detected” badge were populated by the scanner.
+          <CheckCircle2 className="h-3.5 w-3.5 text-status-pass" /> Scan complete. Items marked with the “Auto-detected” badge were populated by the scanner.
         </p>
       )}
     </Card>
@@ -824,42 +821,26 @@ function ItemRow({
 
   const missingNotes = status === "fail" && !notes.trim();
 
-  const statusBorder =
-    status === "pass" ? "border-l-status-pass" :
-    status === "fail" ? "border-l-status-fail" :
-    status === "na" ? "border-l-status-na" :
-    status === "resolved" ? "border-l-status-pass" :
-    status === "inconclusive" ? "border-l-amber-500" :
-    "border-l-transparent";
-
-  const statusBg =
-    status === "pass" ? "bg-status-pass/[0.04]" :
-    status === "fail" ? "bg-status-fail/[0.04]" :
-    status === "na" ? "bg-status-na/[0.04]" :
-    status === "resolved" ? "bg-status-pass/[0.06]" :
-    status === "inconclusive" ? "bg-amber-500/[0.05]" :
-    "";
-
   return (
-    <Card id={`item-${item.id}`} className={cn("p-4 border-l-4", statusBorder, statusBg, missingNotes && "ring-2 ring-status-fail/60")}>
-      <div className="flex items-start justify-between gap-4">
+    <Card id={`item-${item.id}`} className={cn("p-5", missingNotes && "ring-2 ring-status-fail/60")}>
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between xl:gap-4">
         <div className="min-w-0">
-          <h3 className="font-medium">{item.title}</h3>
+          <h3 className="font-semibold">{item.title}</h3>
           <div className="flex items-center gap-2 flex-wrap mt-0.5">
             {item.description && <p className="text-sm text-muted-foreground">{item.description}</p>}
             <SeverityBadge severity={item.severity} />
             {status === "inconclusive" && (
-              <Badge variant="outline" className="gap-1 text-[10px] uppercase tracking-wide border-amber-500/50 text-amber-700 dark:text-amber-300">
+              <Badge variant="outline" className="gap-1 text-xs border-status-warn/50 text-status-warn">
                 <CircleHelp className="h-3 w-3" /> Couldn't verify
               </Badge>
             )}
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 xl:max-w-[55%] xl:shrink-0 xl:justify-end">
           {autoScanned && (
             <>
-              <Badge variant="secondary" className="gap-1 text-[10px] uppercase tracking-wide">
-                <Sparkles className="h-3 w-3" /> Auto-detected
+              <Badge variant="secondary" className="gap-1 text-xs">
+                Auto-detected
               </Badge>
               {finding?.notes?.startsWith("[Auto-scan ") && (
                 <SurfaceRecheckButton auditId={auditId} checklistItemId={item.id} />
@@ -868,8 +849,8 @@ function ItemRow({
           )}
           {aiAssisted && (
             <>
-              <Badge variant="secondary" className="gap-1 text-[10px] uppercase tracking-wide bg-purple-500/15 text-purple-700 dark:text-purple-300 hover:bg-purple-500/20">
-                <Brain className="h-3 w-3" /> AI Assisted
+              <Badge variant="secondary" className="gap-1 text-xs bg-muted text-foreground hover:bg-muted">
+                AI assisted
               </Badge>
               <RecheckItemButton auditId={auditId} checklistItemId={item.id} savedRepos={savedRepos} />
             </>
@@ -880,7 +861,7 @@ function ItemRow({
           )}
           {finding?.id && <HistoryButton findingId={finding.id} itemTitle={item.title} />}
           <EvidenceButton auditId={auditId} checklistItemId={item.id} itemTitle={item.title} />
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center divide-x divide-input overflow-hidden rounded-md border border-input">
             <StatusBtn label="Pass" icon={<Check className="h-4 w-4" />} active={status === "pass"} color="pass" onClick={() => onSet("pass", null)} />
             <StatusBtn label="Fail" icon={<X className="h-4 w-4" />} active={status === "fail"} color="fail" onClick={() => onSet("fail", notes || null)} />
             <StatusBtn label="N/A" icon={<Minus className="h-4 w-4" />} active={status === "na"} color="na" onClick={() => onSet("na", null)} />
@@ -920,7 +901,7 @@ function ItemRow({
 
       {item.what_to_look_for && (
         <div className="mt-3 rounded-md border border-border bg-muted/40 p-3">
-          <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
+          <div className="text-xs font-semibold text-muted-foreground mb-1.5">
             How to test
           </div>
           <pre className="text-sm whitespace-pre-wrap font-sans leading-relaxed text-foreground/90">
@@ -930,9 +911,9 @@ function ItemRow({
       )}
 
       {status === "inconclusive" && (
-        <div className="mt-3 rounded-md border border-amber-500/40 bg-amber-500/[0.06] p-3 space-y-1.5">
-          <div className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
-            Scanner couldn't verify this — check it manually, then mark Pass, Fail or N/A
+        <div className="mt-3 rounded-md border border-status-warn/40 bg-status-warn/[0.06] p-3 space-y-1.5">
+          <div className="text-xs font-semibold text-status-warn">
+            Scanner couldn't verify this. Check it manually, then mark Pass, Fail or N/A
           </div>
           {finding?.notes && (
             <pre className="text-xs whitespace-pre-wrap font-sans leading-relaxed text-foreground/80 max-h-64 overflow-auto">{finding.notes}</pre>
@@ -942,7 +923,7 @@ function ItemRow({
 
       {showNotes && (
         <div className="mt-3 space-y-1.5">
-          <label htmlFor={`notes-${item.id}`} className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <label htmlFor={`notes-${item.id}`} className="text-xs font-semibold text-muted-foreground">
             Findings & evidence <span className="text-status-fail">*required</span>
           </label>
           <Textarea
@@ -1123,7 +1104,7 @@ function RecheckItemButton({
     <Button
       size="sm"
       variant="ghost"
-      className="h-7 px-2 text-xs gap-1 text-purple-700 dark:text-purple-300 hover:bg-purple-500/10"
+      className="h-7 px-2 text-xs gap-1 text-foreground hover:bg-muted"
       onClick={run}
       disabled={disabled}
       title={repo ? `Re-scan repo for this item using ${repo.label}` : "Connect a GitHub repo with a token to enable re-check"}
@@ -1140,16 +1121,16 @@ function StatusBtn({
   label, icon, active, color, onClick,
 }: { label: string; icon: React.ReactNode; active: boolean; color: "pass" | "fail" | "na"; onClick: () => void }) {
   const palette = {
-    pass: "border-status-pass/50 text-status-pass bg-status-pass/10",
-    fail: "border-status-fail/50 text-status-fail bg-status-fail/10",
-    na: "border-status-na/50 text-status-na bg-status-na/10",
+    pass: "bg-status-pass text-primary-foreground",
+    fail: "bg-status-fail text-primary-foreground",
+    na: "bg-status-na text-primary-foreground",
   } as const;
   return (
     <button
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border text-xs font-medium transition-colors",
-        active ? palette[color] : "border-border text-muted-foreground hover:bg-muted",
+        "inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold transition-colors",
+        active ? palette[color] : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
       {icon}
@@ -1201,7 +1182,7 @@ function RepoScanDialog({ auditId, appUrl, clientId, savedRepos, onDone, onRepoR
             : dep && !dep.ok ? ` · deps: ${dep.error}` : "";
           const aiDesc = (res.aiEndpoints?.length ?? 0) > 0 ? ` · ${res.aiEndpoints!.length} AI endpoint(s)` : "";
           toast.success(
-            `Repo scan complete — ${passes} pass, ${fails} fail`,
+            `Repo scan complete: ${passes} pass, ${fails} fail`,
             { id: loadingToastId, description: `${res.repo} · ${res.commitsScanned} commits · ${res.findings.length} hit(s)${depDesc}${aiDesc}` },
           );
           if (res.siteMatch?.match === "no") {
@@ -1250,7 +1231,7 @@ type RepoDep = NonNullable<Parameters<Parameters<typeof RepoScanDialog>[0]["onRe
 function RepoDepPanel({ dep }: { dep: RepoDep }) {
   if (!dep.ok) {
     return (
-      <Card className="p-4 border-l-4 border-l-status-na/60">
+      <Card className="p-4">
         <div className="flex items-center gap-2">
           <Package className="h-4 w-4 text-muted-foreground shrink-0" />
           <div className="font-medium text-sm">Dependency scan skipped</div>
@@ -1265,28 +1246,28 @@ function RepoDepPanel({ dep }: { dep: RepoDep }) {
 
   const sevClass = (s: DepFinding["severity"]) => {
     if (s === "critical") return "bg-status-fail/10 text-status-fail border-status-fail/40";
-    if (s === "high") return "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/40";
+    if (s === "high") return "bg-status-warn/10 text-status-warn border-status-warn/40";
     if (s === "medium") return "bg-status-na/10 text-status-na border-status-na/40";
     return "bg-muted text-muted-foreground border-border";
   };
   const rowClass = (s: DepFinding["severity"]) => {
     if (s === "critical") return "bg-status-fail/5";
-    if (s === "high") return "bg-amber-500/5";
+    if (s === "high") return "bg-status-warn/5";
     return "";
   };
 
   return (
-    <Card className="p-4 border-l-4 border-l-amber-500/60">
+    <Card className="p-4">
       <div className="flex items-center gap-2 mb-1">
-        <Package className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
-        <div className="font-medium text-sm">Repo scan — dependencies</div>
+        <Package className="h-4 w-4 text-status-warn shrink-0" />
+        <div className="font-medium text-sm">Repo scan: dependencies</div>
         <div className="ml-auto text-xs text-muted-foreground">{dep.path}</div>
       </div>
       <p className="text-sm text-foreground mb-3">
         <span className="font-medium">{total} packages scanned, {findings.length} vulnerable</span>
         {findings.length > 0 && (
           <span className="text-muted-foreground">
-            {" "}— {counts.critical} critical · {counts.high} high · {counts.medium} medium · {counts.low} low
+            {": "}{counts.critical} critical · {counts.high} high · {counts.medium} medium · {counts.low} low
           </span>
         )}
       </p>
@@ -1296,7 +1277,7 @@ function RepoDepPanel({ dep }: { dep: RepoDep }) {
       ) : (
         <div className="overflow-x-auto rounded-md border border-border">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-muted/50 text-xs text-muted-foreground">
               <tr>
                 <th className="text-left px-3 py-2 font-medium">Package</th>
                 <th className="text-left px-3 py-2 font-medium">Current Version</th>
@@ -1312,7 +1293,7 @@ function RepoDepPanel({ dep }: { dep: RepoDep }) {
                   <td className="px-3 py-2 font-mono text-xs">{f.current}</td>
                   <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{f.latest ?? "—"}</td>
                   <td className="px-3 py-2">
-                    <span className={cn("inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-medium uppercase", sevClass(f.severity))}>
+                    <span className={cn("inline-flex items-center px-1.5 py-0.5 rounded border text-xs font-medium capitalize", sevClass(f.severity))}>
                       {f.severity}
                     </span>
                   </td>
@@ -1348,9 +1329,9 @@ function AIEndpointsDiscoveredPanel({
   onTest: (ep: DetectedEndpoint) => void;
 }) {
   return (
-    <Card className="p-4 border-l-4 border-l-purple-500/60">
+    <Card className="p-4">
       <div className="flex items-center gap-2 mb-1">
-        <Bot className="h-4 w-4 text-purple-600 dark:text-purple-400 shrink-0" />
+        <MessagesSquare className="h-4 w-4 text-foreground shrink-0" />
         <div className="font-medium text-sm">AI Endpoints Discovered</div>
         <div className="ml-auto text-xs text-muted-foreground">
           {endpoints.length} endpoint{endpoints.length === 1 ? "" : "s"}
@@ -1367,17 +1348,17 @@ function AIEndpointsDiscoveredPanel({
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-medium text-sm">{ep.source}</span>
                   {ep.partialUrl && (
-                    <Badge variant="outline" className="text-[10px] uppercase border-status-na/50 text-status-na">partial URL</Badge>
+                    <Badge variant="outline" className="text-xs border-status-na/50 text-status-na">partial URL</Badge>
                   )}
                   {ep.requiresAuth && (
-                    <Badge variant="outline" className="text-[10px] uppercase">auth</Badge>
+                    <Badge variant="outline" className="text-xs">auth</Badge>
                   )}
-                  <Badge variant="secondary" className="text-[10px] font-mono lowercase">field: {ep.promptField}</Badge>
+                  <Badge variant="secondary" className="text-xs font-mono lowercase">field: {ep.promptField}</Badge>
                 </div>
                 <div className="text-xs text-muted-foreground font-mono truncate mt-0.5">
                   {ep.url || "(URL needs completion)"}
                 </div>
-                <div className="text-[11px] text-muted-foreground/80 italic truncate mt-0.5">{ep.filePath}</div>
+                <div className="text-xs text-muted-foreground/80 italic truncate mt-0.5">{ep.filePath}</div>
               </div>
               <Button
                 type="button"
@@ -1385,9 +1366,9 @@ function AIEndpointsDiscoveredPanel({
                 variant="outline"
                 onClick={() => onTest(ep)}
                 disabled={!ep.url}
-                title={!ep.url ? "URL could not be resolved — open the AI scan dialog manually to complete it." : undefined}
+                title={!ep.url ? "URL could not be resolved. Open the AI scan dialog manually to complete it." : undefined}
               >
-                <Bot className="h-3.5 w-3.5 mr-1" /> Test for Injection
+                <MessagesSquare className="h-3.5 w-3.5 mr-1" /> Test for Injection
               </Button>
             </div>
           </li>
@@ -1442,7 +1423,7 @@ function HistoryButton({ findingId, itemTitle }: { findingId: string; itemTitle:
                 <li key={row.id} className="ml-4">
                   <span className="absolute -left-1.5 mt-1.5 h-3 w-3 rounded-full bg-primary border-2 border-background" />
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs uppercase tracking-wide font-semibold text-foreground">
+                    <span className="text-xs font-semibold text-foreground">
                       {EVENT_LABEL[row.event_type] ?? row.event_type}
                     </span>
                     <time className="text-xs text-muted-foreground">
@@ -1501,7 +1482,7 @@ function ResolveButton({
       await qc.invalidateQueries({ queryKey: ["findings", auditId] });
       if (res?.ok === false) {
         const msg = res?.reason === "rescan_still_failing"
-          ? "Re-scan still failing — cannot mark resolved"
+          ? "Re-scan still failing, so it can't be marked resolved"
           : (res?.reason ?? "Re-scan did not verify the fix");
         if (mode === "automated") {
           setScanState("error");
@@ -1511,7 +1492,7 @@ function ResolveButton({
       } else {
         if (mode === "automated") {
           setScanState("success");
-          setScanSummary("Scanner returned pass — finding marked resolved.");
+          setScanSummary("Scanner returned pass. Finding marked resolved.");
         }
         toast.success("Finding marked resolved", { id: tid });
         // For manual path, close immediately. For automated, let user see the timeline.
@@ -1536,7 +1517,7 @@ function ResolveButton({
     <Dialog open={open} onOpenChange={(o) => { if (pending) return; setOpen(o); if (!o) { setScanState("idle"); setScanError(null); setScanSummary(null); } }}>
 
       <DialogTrigger asChild>
-        <Button variant="default" size="sm" className="gap-1 h-8 bg-status-pass hover:bg-status-pass/90 text-white">
+        <Button variant="default" size="sm" className="gap-1 h-8 bg-status-pass hover:bg-status-pass/90 text-primary-foreground">
           <CheckCircle2 className="h-3.5 w-3.5" /> Mark resolved
         </Button>
       </DialogTrigger>
@@ -1545,7 +1526,7 @@ function ResolveButton({
           <DialogTitle>Mark finding as resolved</DialogTitle>
           <DialogDescription>
             {isAutomated
-              ? "This finding came from an automated scanner. Re-run the scan to verify the fix — the status will only flip to resolved if the scanner returns pass."
+              ? "This finding came from an automated scanner. Re-run the scan to verify the fix. The status will only flip to resolved if the scanner returns pass."
               : "Describe the fix you applied. A short evidence note is required; an optional link can be a PR, screenshot, or ticket."}
           </DialogDescription>
         </DialogHeader>
@@ -1627,8 +1608,7 @@ function BuiltWithChip({ auditId, value, onChanged }: { auditId: string; value: 
           className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-border bg-muted/40 text-xs hover:bg-muted transition-colors"
           title="Which tool built this app"
         >
-          <Sparkles className="h-3 w-3" />
-          <span className="text-[10px] uppercase tracking-wide">
+          <span className="text-xs">
             {label ? `Built with ${label}` : "Built with…"}
           </span>
           <ChevronDown className="h-3 w-3 opacity-60" />

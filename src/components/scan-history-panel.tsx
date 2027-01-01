@@ -132,7 +132,7 @@ function RunRow({ run }: { run: Run }) {
         )}
         <span className="ml-auto flex items-center gap-1.5">
           {CHANGE_ORDER.filter((c) => c !== "unchanged" && changes[c]).map((c) => (
-            <Badge key={c} variant="outline" className={cn("text-[11px]", CHANGE_TONE[c])}>{changes[c]} {c}</Badge>
+            <Badge key={c} variant="outline" className={cn("text-xs", CHANGE_TONE[c])}>{changes[c]} {c}</Badge>
           ))}
           <span className="text-xs text-muted-foreground tabular-nums">
             {counts.pass ?? 0}✓ {counts.fail ?? 0}✗{counts.not_run ? ` · ${counts.not_run} not run` : ""}
@@ -151,16 +151,16 @@ function RunRow({ run }: { run: Run }) {
               <details key={res.id} className="rounded border border-border/50 px-2 py-1">
                 <summary className="flex items-center gap-2 cursor-pointer text-xs list-none">
                   {res.change && (
-                    <Badge variant="outline" className={cn("text-[10px] px-1.5", CHANGE_TONE[res.change])}>{res.change}</Badge>
+                    <Badge variant="outline" className={cn("text-xs px-1.5", CHANGE_TONE[res.change])}>{res.change}</Badge>
                   )}
-                  <span className={cn("font-medium uppercase text-[10px]", STATUS_TONE[res.status])}>{res.status.replace("_", " ")}</span>
+                  <span className={cn("font-medium capitalize text-xs", STATUS_TONE[res.status])}>{res.status.replace("_", " ")}</span>
                   <span className="truncate">{res.item?.title ?? res.checklist_key ?? "(unknown check)"}</span>
-                  {!res.item && <span className="text-[10px] text-status-warn">no checklist item</span>}
+                  {!res.item && <span className="text-xs text-status-warn">no checklist item</span>}
                   {res.previous_status && res.change !== "unchanged" && (
-                    <span className="ml-auto text-[10px] text-muted-foreground">was {res.previous_status}</span>
+                    <span className="ml-auto text-xs text-muted-foreground">was {res.previous_status}</span>
                   )}
                 </summary>
-                {res.notes && <pre className="mt-1 whitespace-pre-wrap text-[11px] text-muted-foreground font-mono">{res.notes}</pre>}
+                {res.notes && <pre className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground font-mono">{res.notes}</pre>}
               </details>
             ))
           )}

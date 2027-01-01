@@ -185,7 +185,7 @@ export function RepoLauncher({
             title={savedRepos.length === 1 ? `Using saved repo: ${savedRepos[0].label}` : `${savedRepos.length} saved repos`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-status-pass" />
-            {savedRepos.length > 1 && <span className="text-[10px] font-semibold opacity-70">{savedRepos.length}</span>}
+            {savedRepos.length > 1 && <span className="text-xs font-semibold opacity-70">{savedRepos.length}</span>}
           </span>
         )}
       </Button>
@@ -272,7 +272,7 @@ export function RepoLauncher({
                     <div className="flex items-center gap-2">
                       <GitBranch className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                       <span className="font-medium text-sm truncate">{r.label}</span>
-                      {getCachedRepoToken(r.id) && <span className="text-[10px] uppercase tracking-wide text-status-pass">session PAT</span>}
+                      {getCachedRepoToken(r.id) && <span className="text-xs text-status-pass">session PAT</span>}
                     </div>
                     <div className="text-xs text-muted-foreground truncate">{r.repo_url}</div>
                   </button>

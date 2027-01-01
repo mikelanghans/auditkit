@@ -180,7 +180,7 @@ export function EvidenceButton({ auditId, checklistItemId, itemTitle }: { auditI
               {file ? <span className="truncate max-w-[220px]">{file.name}</span> : "Screenshot, HAR or file"}
               <input type="file" className="hidden" accept="image/*,.har,.pdf,.txt,.json,.log" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             </label>
-            <span className="text-[11px] text-muted-foreground flex-1">Secrets are redacted before saving. HAR files lose cookies and auth headers.</span>
+            <span className="text-xs text-muted-foreground flex-1">Secrets are redacted before saving. HAR files lose cookies and auth headers.</span>
             <Button size="sm" onClick={save} disabled={saving}>
               {saving && <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />} Save
             </Button>
@@ -206,13 +206,13 @@ export function EvidenceItem({ row }: { row: Row }) {
       <summary className="flex items-center gap-2 cursor-pointer list-none text-sm">
         {isImage ? <ImageIcon className="h-3.5 w-3.5 text-muted-foreground" /> : <FileText className="h-3.5 w-3.5 text-muted-foreground" />}
         <span className="truncate flex-1">{row.title}</span>
-        <Badge variant="outline" className="text-[10px]">{row.kind.replace("_", " ")}</Badge>
-        <Badge variant="secondary" className="text-[10px]">{row.source}</Badge>
-        <span className="text-[11px] text-muted-foreground whitespace-nowrap">{format(new Date(row.captured_at), "MMM d, HH:mm")}</span>
+        <Badge variant="outline" className="text-xs">{row.kind.replace("_", " ")}</Badge>
+        <Badge variant="secondary" className="text-xs">{row.source}</Badge>
+        <span className="text-xs text-muted-foreground whitespace-nowrap">{format(new Date(row.captured_at), "MMM d, HH:mm")}</span>
       </summary>
       <div className="mt-2 space-y-2">
         {row.content_text && (
-          <pre className="max-h-72 overflow-auto rounded bg-muted/50 p-2 text-[11px] font-mono whitespace-pre-wrap">{row.content_text}</pre>
+          <pre className="max-h-72 overflow-auto rounded bg-muted/50 p-2 text-xs font-mono whitespace-pre-wrap">{row.content_text}</pre>
         )}
         {row.purged_at && (
           <p className="text-xs text-muted-foreground">Purged {format(new Date(row.purged_at), "PP")} under the audit's retention date. The hash below is what was captured.</p>
@@ -223,7 +223,7 @@ export function EvidenceItem({ row }: { row: Row }) {
             {isImage && url && <img src={url} alt={row.title} className="max-h-40 rounded border" />}
           </div>
         )}
-        <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-mono break-all">
+        <div className="flex items-center gap-1 text-xs text-muted-foreground font-mono break-all">
           <ShieldCheck className="h-3 w-3 shrink-0" /> sha256 {row.sha256} · {row.size_bytes.toLocaleString()} bytes
         </div>
       </div>

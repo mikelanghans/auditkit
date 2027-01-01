@@ -91,7 +91,7 @@ export function AuditTrailPanel({ auditId }: { auditId: string }) {
         </Button>
       </div>
       {chain.data?.head_hash && (
-        <div className="text-[11px] font-mono text-muted-foreground break-all">head {chain.data.head_hash}</div>
+        <div className="text-xs font-mono text-muted-foreground break-all">head {chain.data.head_hash}</div>
       )}
       <p className="text-xs text-muted-foreground">
         Written by the database, not the app: every change to this audit is chained to the one before it, so nothing can be edited or removed without breaking the chain.

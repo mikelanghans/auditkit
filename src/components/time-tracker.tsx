@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Clock, Download, Play, Plus, Square, Trash2, Sparkles } from "lucide-react";
+import { Clock, Download, Play, Plus, Square, Trash2, ScanSearch } from "lucide-react";
 import { toast } from "sonner";
 import {
   CATEGORY_LABEL,
@@ -280,7 +280,7 @@ function TimeDialog({
         {suggestions.length > 0 && (
           <div className="rounded-md border border-border/60 p-3 space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="text-sm font-medium flex items-center gap-1.5"><Sparkles className="h-4 w-4" /> Untracked work, from your activity</div>
+              <div className="text-sm font-medium flex items-center gap-1.5"><ScanSearch className="h-4 w-4" /> Untracked work, from your activity</div>
               <CategorySelect value={sugCat} onChange={setSugCat} />
             </div>
             <p className="text-xs text-muted-foreground">Times you were active on this audit (scans, findings, evidence) that no entry covers.</p>
@@ -344,12 +344,12 @@ export function RunningTimerChip() {
     <Link
       to="/audits/$id"
       params={{ id: q.data.audit_id }}
-      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-white/10 text-white hover:bg-white/15 max-w-[220px]"
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border bg-card hover:bg-muted max-w-[220px]"
       title="Timer running"
     >
-      <span className="h-2 w-2 rounded-full bg-red-400 animate-pulse shrink-0" />
+      <span className="h-2 w-2 rounded-full bg-status-fail animate-pulse shrink-0" />
       <span className="tabular-nums shrink-0">{formatDuration(entryMinutes(q.data, now))}</span>
-      <span className="truncate text-white/80">{q.data.audit?.title ?? "Audit"}</span>
+      <span className="truncate text-muted-foreground">{q.data.audit?.title ?? "Audit"}</span>
     </Link>
   );
 }

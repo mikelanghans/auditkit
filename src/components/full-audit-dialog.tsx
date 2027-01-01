@@ -318,7 +318,7 @@ export function FullAuditDialog({
             {aiTargets.length > 0 && (
               <label className={`flex items-center gap-2 ${writeOk ? "" : "opacity-60"}`}>
                 <Checkbox checked={aiDeepOn && writeOk} disabled={!writeOk} onCheckedChange={(v) => setAiDeepOn(!!v)} />
-                Also run the deeper AI tests (up to 40 requests per endpoint, including a short burst; costs the client tokens){writeOk ? "" : " — needs active tests allowed in scope"}
+                Also run the deeper AI tests (up to 40 requests per endpoint, including a short burst; costs the client tokens){writeOk ? "" : ", needs active tests allowed in scope"}
               </label>
             )}
             {repoTargets.length > 0 && (
@@ -406,7 +406,7 @@ function StageView({ stages, onRetry, busy }: { stages: StageRow[]; onRetry?: (s
           <li key={group} className="rounded-md border border-border/60">
             <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border/60 bg-muted/30">
               <StatusIcon status={st} />
-              <span className="text-xs font-semibold uppercase tracking-wide">{label}</span>
+              <span className="text-xs font-semibold">{label}</span>
             </div>
             <ul className="divide-y divide-border/40">
               {rows.map((s) => (
@@ -457,10 +457,10 @@ function StatusIcon({ status }: { status: StageRow["status"] }) {
 }
 
 const SEV_CLASS: Record<string, string> = {
-  critical: "bg-sev-critical text-white",
-  high: "bg-sev-high text-black",
-  medium: "bg-sev-medium text-black",
-  low: "bg-sev-low text-black",
+  critical: "bg-sev-critical text-primary-foreground",
+  high: "bg-sev-high text-primary-foreground",
+  medium: "bg-marker text-marker-foreground",
+  low: "bg-sev-low text-primary-foreground",
   informational: "bg-muted text-foreground",
 };
 const SOURCE_LABEL: Record<string, string> = {
@@ -513,7 +513,7 @@ function SynthesisView({ s }: { s: Synthesis }) {
 function IssueRow({ i }: { i: SynthIssue }) {
   return (
     <li className="flex items-start gap-2 text-sm">
-      <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${SEV_CLASS[i.severity] ?? SEV_CLASS.informational}`}>
+      <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold capitalize ${SEV_CLASS[i.severity] ?? SEV_CLASS.informational}`}>
         {i.severity}
       </span>
       <div className="min-w-0">

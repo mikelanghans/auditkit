@@ -1,15 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Loader2, ShieldCheck } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { AuthShell } from "@/components/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/mfa")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Two-factor verification — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Two-factor verification | AuditKit" }] }),
   component: MfaPage,
 });
 
@@ -27,7 +28,7 @@ function mfaErrorMessage(error: { code?: string | undefined; status?: number | u
   if (error.status === 429) return "Too many tries. Wait a few minutes, then try again.";
   if (error.status === 401 || error.status === 403 || error.code === "session_not_found")
     return "Your sign-in has expired. Sign out below, then sign in again.";
-  return "We couldn't check your code — the problem is on our side, not your code. Try again in a moment.";
+  return "We couldn't check your code. The problem is on our side, not your code. Try again in a moment.";
 }
 
 function MfaPage() {
@@ -104,16 +105,8 @@ function MfaPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="bg-navy text-navy-foreground py-10 px-6 text-center">
-        <div className="flex items-center justify-center gap-2 text-xl font-semibold">
-          <ShieldCheck className="h-6 w-6" />
-          AuditKit
-        </div>
-        <p className="mt-1 text-sm text-white/70">Two-factor verification</p>
-      </div>
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-md bg-card border rounded-xl p-6 shadow-sm space-y-4">
+    <AuthShell>
+        <div className="space-y-4">
           {step.kind === "loading" && (
             <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground py-6">
               <Loader2 className="h-4 w-4 animate-spin" /> Checking your account…
@@ -122,7 +115,7 @@ function MfaPage() {
 
           {step.kind === "not_owner" && (
             <>
-              <h1 className="text-lg font-semibold">This account can&apos;t use AuditKit</h1>
+              <h1 className="page-title">This account can&apos;t use AuditKit</h1>
               <p className="text-sm text-muted-foreground">
                 AuditKit is private. If this is your account, confirm your email address first, then
                 sign in again.
@@ -135,7 +128,7 @@ function MfaPage() {
 
           {step.kind === "enroll" && (
             <>
-              <h1 className="text-lg font-semibold">Set up two-factor login</h1>
+              <h1 className="page-title">Set up two-factor login</h1>
               <p className="text-sm text-muted-foreground">
                 Scan this with an authenticator app (1Password, Google Authenticator, Authy), then
                 enter the 6-digit code.
@@ -158,7 +151,7 @@ function MfaPage() {
 
           {step.kind === "verify" && (
             <>
-              <h1 className="text-lg font-semibold">Enter your authentication code</h1>
+              <h1 className="page-title">Enter your authentication code</h1>
               <p className="text-sm text-muted-foreground">
                 Open your authenticator app and enter the 6-digit code for AuditKit.
               </p>
@@ -198,7 +191,6 @@ function MfaPage() {
             </form>
           )}
         </div>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

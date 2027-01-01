@@ -12,9 +12,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/progress")({
   head: () => ({
     meta: [
-      { title: "Fix Progress — AuditKit" },
+      { title: "Fix Progress | AuditKit" },
       { name: "description", content: "See which audit findings are fixed and which still need work." },
-      { property: "og:title", content: "Fix Progress — AuditKit" },
+      { property: "og:title", content: "Fix Progress | AuditKit" },
       { property: "og:description", content: "See which audit findings are fixed and which still need work." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -76,7 +76,7 @@ function ProgressPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Fix Progress</h1>
+        <h1 className="page-title">Fix Progress</h1>
         <p className="text-sm text-muted-foreground">Issues found across your audits, and how many have been fixed.</p>
       </div>
 
@@ -86,20 +86,20 @@ function ProgressPage() {
         <p className="text-sm text-destructive">Couldn't load findings: {(q.error as Error).message}</p>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Card className="p-5">
+          <div className="grid grid-cols-[1.4fr_1fr_1fr] divide-x rounded-lg border bg-card">
+            <div className="p-5">
               <div className="text-sm text-muted-foreground">Overall progress</div>
-              <div className="mt-1 text-3xl font-semibold">{pct(fixed, open)}%</div>
+              <div className="mt-1 page-title tabular-nums">{pct(fixed, open)}%</div>
               <Progress value={pct(fixed, open)} className="mt-3" />
-            </Card>
-            <Card className="p-5">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground"><CheckCircle2 className="h-4 w-4 text-status-pass" /> Fixed</div>
-              <div className="mt-1 text-3xl font-semibold">{fixed}</div>
-            </Card>
-            <Card className="p-5">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground"><CircleAlert className="h-4 w-4 text-destructive" /> Still need work</div>
-              <div className="mt-1 text-3xl font-semibold">{open}</div>
-            </Card>
+            </div>
+            <div className="p-5">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">Fixed</div>
+              <div className="mt-1 page-title tabular-nums">{fixed}</div>
+            </div>
+            <div className="p-5">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">Still need work</div>
+              <div className="mt-1 page-title tabular-nums">{open}</div>
+            </div>
           </div>
 
           <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v as any)} className="justify-start">

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Brain, Loader2, Trash2, Sparkles } from "lucide-react";
+import { Layers, Loader2, Trash2, ScanSearch } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { RepoLauncher, type SavedRepo } from "@/components/repo-launcher";
@@ -21,7 +21,7 @@ import { LastRunBadge } from "@/components/last-run-badge";
 
 const SEV_TONE: Record<string, string> = {
   critical: "border-status-fail/60 text-status-fail",
-  high: "border-orange-500/60 text-orange-500",
+  high: "border-sev-high/60 text-sev-high",
   medium: "border-status-na/60 text-status-na",
   low: "border-status-pass/60 text-status-pass",
 };
@@ -65,15 +65,15 @@ export function ArchitecturalReviewSection({
   const hasFindings = (findings.data?.length ?? 0) > 0;
 
   return (
-    <Card className="p-4 border-l-4 border-l-slate-700 bg-slate-900 text-slate-100 dark:bg-slate-950">
+    <Card className="p-4 bg-card text-foreground">
       <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="rounded-md bg-slate-800 p-2 shrink-0">
-            <Brain className="h-5 w-5 text-cyan-300" />
+          <div className="rounded-md bg-muted p-2 shrink-0">
+            <Layers className="h-5 w-5 text-foreground" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-semibold leading-tight text-slate-50">Architectural Review</h3>
-            <p className="text-xs text-slate-300/80 mt-0.5 max-w-xl">
+            <h3 className="font-semibold leading-tight text-foreground">Architectural Review</h3>
+            <p className="text-xs text-muted-foreground mt-0.5 max-w-xl">
               A holistic, cross-file pass that surfaces duplicated systems, inconsistent enforcement,
               and privilege concentration that line-level scans miss.
             </p>
@@ -90,9 +90,9 @@ export function ArchitecturalReviewSection({
       </div>
 
       {findings.isLoading ? (
-        <div className="text-xs text-slate-400 italic">Loading…</div>
+        <div className="text-xs text-muted-foreground italic">Loading…</div>
       ) : !hasFindings ? (
-        <div className="text-xs text-slate-400 italic">
+        <div className="text-xs text-muted-foreground italic">
           No architectural findings yet. Run the review to surface cross-cutting risks.
         </div>
       ) : (
@@ -102,28 +102,28 @@ export function ArchitecturalReviewSection({
             return (
               <li
                 key={f.id}
-                className="rounded-md border border-slate-700/70 bg-slate-800/60 p-3 text-xs text-slate-100"
+                className="rounded-md border border-border bg-muted p-3 text-xs text-foreground"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <Badge variant="outline" className={`text-[10px] uppercase ${sevCls}`}>{f.severity}</Badge>
-                      <span className="font-semibold text-sm text-slate-50">{f.title}</span>
+                      <Badge variant="outline" className={`text-xs capitalize ${sevCls}`}>{f.severity}</Badge>
+                      <span className="font-semibold text-sm text-foreground">{f.title}</span>
                     </div>
                     {f.explanation && (
-                      <p className="mt-1.5 text-slate-200/90 leading-relaxed">{f.explanation}</p>
+                      <p className="mt-1.5 text-foreground leading-relaxed">{f.explanation}</p>
                     )}
                     {f.recommendation && (
-                      <p className="mt-1.5 text-slate-300/90 leading-relaxed">
-                        <span className="font-semibold text-slate-100">Recommendation: </span>{f.recommendation}
+                      <p className="mt-1.5 text-muted-foreground leading-relaxed">
+                        <span className="font-semibold text-foreground">Recommendation: </span>{f.recommendation}
                       </p>
                     )}
                     {f.fix_steps && f.fix_steps.length > 0 && (
-                      <div className="mt-2 rounded border border-cyan-500/20 bg-cyan-500/5 p-2">
-                        <div className="text-[10px] uppercase tracking-wide text-cyan-200/90 font-semibold mb-1">
+                      <div className="mt-2 rounded border border-border bg-muted p-2">
+                        <div className="text-xs text-foreground font-semibold mb-1">
                           Project-specific fix steps
                         </div>
-                        <ol className="list-decimal pl-5 space-y-1 text-slate-200/90 leading-relaxed">
+                        <ol className="list-decimal pl-5 space-y-1 text-foreground leading-relaxed">
                           {f.fix_steps.map((step, i) => (
                             <li key={i}>{step}</li>
                           ))}
@@ -136,7 +136,7 @@ export function ArchitecturalReviewSection({
                         {f.affected_files.map((p) => (
                           <code
                             key={p}
-                            className="rounded bg-slate-900/70 border border-slate-700 px-1.5 py-0.5 text-[10px] font-mono text-slate-200"
+                            className="rounded bg-muted border border-border px-1.5 py-0.5 text-xs font-mono text-foreground"
                           >
                             {p}
                           </code>
@@ -146,7 +146,7 @@ export function ArchitecturalReviewSection({
                   </div>
                   <div className="flex flex-col items-end gap-2 shrink-0">
                     <div className="flex items-center gap-2">
-                      <Label htmlFor={`include-${f.id}`} className="text-[10px] uppercase tracking-wide text-slate-300">
+                      <Label htmlFor={`include-${f.id}`} className="text-xs text-muted-foreground">
                         Add to report
                       </Label>
                       <Switch
@@ -173,7 +173,7 @@ export function ArchitecturalReviewSection({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 px-2 text-slate-300 hover:text-status-fail hover:bg-status-fail/10"
+                      className="h-7 px-2 text-muted-foreground hover:text-status-fail hover:bg-status-fail/10"
                       disabled={busyId === f.id}
                       onClick={async () => {
                         setBusyId(f.id);
@@ -219,8 +219,8 @@ function ArchitecturalReviewLauncher({
       <RepoLauncher
         trigger={{
           label: ran ? "Re-run Architectural Review" : "Run Architectural Review",
-          icon: <Sparkles className="h-4 w-4 mr-1" />,
-          className: "bg-cyan-500/15 border-cyan-400/40 text-cyan-100 hover:bg-cyan-500/25 hover:text-white",
+          icon: <ScanSearch className="h-4 w-4 mr-1" />,
+          
         }}
         clientId={clientId}
         savedRepos={savedRepos}
@@ -234,7 +234,7 @@ function ArchitecturalReviewLauncher({
             const res = await run({ data: { auditId, repoUrl, token } });
             if (!res.ok) { toast.error(res.error, { id: loadingToastId }); return false; }
             toast.success(
-              `Architectural review complete — ${res.findings.length} finding${res.findings.length === 1 ? "" : "s"}`,
+              `Architectural review complete: ${res.findings.length} finding${res.findings.length === 1 ? "" : "s"}`,
               { id: loadingToastId, description: `${res.repo} · ${res.filesScanned} files reviewed` },
             );
             lr.mark();
@@ -246,7 +246,7 @@ function ArchitecturalReviewLauncher({
           }
         }}
       />
-      <LastRunBadge ts={lr.lastRunAt} className="text-cyan-100/80" />
+      <LastRunBadge ts={lr.lastRunAt} className="text-foreground" />
     </div>
   );
 }

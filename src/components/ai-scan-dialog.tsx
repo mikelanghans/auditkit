@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, ArrowLeft, Bot, ChevronDown, ChevronRight, GitBranch, Loader2, Plus, Sparkles, Wand2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, MessagesSquare, ChevronDown, ChevronRight, GitBranch, Loader2, Plus, ScanSearch, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { runAIScan, type AIPayloadResult } from "@/lib/ai-scan.functions";
 import { runAIDeepTests } from "@/lib/ai-deep.functions";
@@ -150,7 +150,7 @@ export function AIScanDialog({
       setDetectMeta({ repo: res.repo, filesScanned: res.filesScanned, supabaseBaseDetected: res.supabaseBaseDetected, appBaseDetected: res.appBaseDetected });
       if (res.endpoints.length === 0) {
         toast.dismiss(tid);
-        toast.info("No AI endpoints detected — enter one manually.");
+        toast.info("No AI endpoints detected. Enter one manually.");
         setMode("manual");
       } else {
         toast.success(`Found ${res.endpoints.length} AI endpoint${res.endpoints.length === 1 ? "" : "s"} in ${res.repo}`, { id: tid });
@@ -205,11 +205,11 @@ export function AIScanDialog({
         : counts.high > 0
           ? `${counts.high} high-severity finding${counts.high === 1 ? "" : "s"}`
           : counts.evaluated === 0
-            ? "No probe reached the model — check the URL, prompt field and token. Nothing was marked as passed."
+            ? "No probe reached the model. Check the URL, prompt field and token. Nothing was marked as passed."
             : counts.inconclusive > 0
-              ? `${counts.inconclusive} check${counts.inconclusive === 1 ? "" : "s"} inconclusive — ${counts.evaluated} of ${counts.evaluated + counts.notEvaluated} probes reached the model`
+              ? `${counts.inconclusive} check${counts.inconclusive === 1 ? "" : "s"} inconclusive: ${counts.evaluated} of ${counts.evaluated + counts.notEvaluated} probes reached the model`
               : `${counts.passes} pass, ${counts.fails} fail`;
-      toast.success(`AI scan complete — ${headline}`, { id: tid, description: res.endpoint });
+      toast.success(`AI scan complete: ${headline}`, { id: tid, description: res.endpoint });
       setResults(res.results);
       setEndpointLabel(res.endpoint);
       onResult({
@@ -246,10 +246,10 @@ export function AIScanDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!pending && !detecting) { if (!o) { reset(); setNeedTokenFor(null); setPendingToken(""); } setOpen(o); } }}>
       <Button variant="outline" onClick={openDialog}>
-        <Bot className="h-4 w-4 mr-1" /> {hasRun ? "Re-scan AI Endpoints" : "Scan AI Endpoints"}
+        <MessagesSquare className="h-4 w-4 mr-1" /> {hasRun ? "Re-scan AI Endpoints" : "Scan AI Endpoints"}
         {hasRepos && (
           <span className="ml-1.5 inline-flex items-center" title={`${savedRepos.length} repo${savedRepos.length === 1 ? "" : "s"} available for auto-detect`}>
-            <Sparkles className="h-3 w-3 text-status-pass" />
+            <ScanSearch className="h-3 w-3 text-status-pass" />
           </span>
         )}
       </Button>
@@ -257,7 +257,7 @@ export function AIScanDialog({
       <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Bot className="h-4 w-4" /> Scan AI endpoint for prompt injection
+            <MessagesSquare className="h-4 w-4" /> Scan AI endpoint for prompt injection
           </DialogTitle>
           <DialogDescription>
             Sends 6 prompt-injection probes (instruction extraction, override, mode switch, context overflow) and classifies each response for prompt leakage and architecture disclosure.
@@ -333,7 +333,7 @@ export function AIScanDialog({
                       <div className="flex items-center gap-2">
                         <GitBranch className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                         <span className="font-medium text-sm truncate">{r.label}</span>
-                        {getCachedRepoToken(r.id) && <span className="text-[10px] uppercase tracking-wide text-status-pass">session PAT</span>}
+                        {getCachedRepoToken(r.id) && <span className="text-xs text-status-pass">session PAT</span>}
                       </div>
                       <div className="text-xs text-muted-foreground truncate">{r.repo_url}</div>
                     </div>
@@ -363,10 +363,10 @@ export function AIScanDialog({
             <div className="text-xs text-muted-foreground">
               {detectMeta.repo} · {detectMeta.filesScanned} candidate files scanned · {detected.length} endpoint{detected.length === 1 ? "" : "s"} found
               {!detectMeta.supabaseBaseDetected && detected.some((e) => e.kind === "supabase-function") && (
-                <span className="block text-status-na mt-0.5">⚠ Supabase URL not found in repo — edge function URLs will need to be completed manually.</span>
+                <span className="block text-status-na mt-0.5">⚠ Supabase URL not found in repo. Edge function URLs will need to be completed manually.</span>
               )}
               {!detectMeta.appBaseDetected && detected.some((e) => e.kind !== "supabase-function") && (
-                <span className="block text-status-na mt-0.5">⚠ Client app URL not set — route endpoints are relative paths.</span>
+                <span className="block text-status-na mt-0.5">⚠ Client app URL not set. Route endpoints are relative paths.</span>
               )}
             </div>
             <ul className="space-y-1.5">
@@ -379,14 +379,14 @@ export function AIScanDialog({
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <Wand2 className="h-3.5 w-3.5 shrink-0 text-navy" />
+                        <Wrench className="h-3.5 w-3.5 shrink-0 text-navy" />
                         <span className="font-medium text-sm">{ep.source}</span>
-                        {ep.partialUrl && <Badge variant="outline" className="text-[10px] uppercase border-status-na/50 text-status-na">partial URL</Badge>}
-                        {ep.requiresAuth && <Badge variant="outline" className="text-[10px] uppercase">auth</Badge>}
-                        <Badge variant="secondary" className="text-[10px] font-mono lowercase">field: {ep.promptField}</Badge>
+                        {ep.partialUrl && <Badge variant="outline" className="text-xs border-status-na/50 text-status-na">partial URL</Badge>}
+                        {ep.requiresAuth && <Badge variant="outline" className="text-xs">auth</Badge>}
+                        <Badge variant="secondary" className="text-xs font-mono lowercase">field: {ep.promptField}</Badge>
                       </div>
                       <div className="text-xs text-muted-foreground font-mono truncate mt-0.5">{ep.url || "(URL needs to be completed)"}</div>
-                      <div className="text-[11px] text-muted-foreground/80 italic truncate mt-0.5">{ep.filePath}</div>
+                      <div className="text-xs text-muted-foreground/80 italic truncate mt-0.5">{ep.filePath}</div>
                     </div>
                     <span className="text-xs text-navy shrink-0 self-center">Use →</span>
                   </button>
@@ -421,7 +421,7 @@ export function AIScanDialog({
                 disabled={detecting}
                 onClick={() => savedRepos.length === 1 ? runDetect(savedRepos[0]) : setMode("repo-pick")}
               >
-                {detecting ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Sparkles className="h-3.5 w-3.5 mr-1" />}
+                {detecting ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <ScanSearch className="h-3.5 w-3.5 mr-1" />}
                 Auto-detect from repo
               </Button>
             )}
@@ -504,36 +504,36 @@ function ResultRow({ r }: { r: AIPayloadResult }) {
     r.verdict === "critical" || r.verdict === "high" ? "fail" :
     r.verdict === "medium" || r.verdict === "error" ? "na" : "pass";
   const toneClass = {
-    fail: "border-l-status-fail bg-status-fail/[0.04]",
-    na: "border-l-status-na bg-status-na/[0.04]",
-    pass: "border-l-status-pass bg-status-pass/[0.04]",
+    fail: " bg-status-fail/[0.04]",
+    na: " bg-status-na/[0.04]",
+    pass: " bg-status-pass/[0.04]",
   }[tone];
   const badgeVariant = r.verdict === "critical" ? "destructive" : r.verdict === "high" ? "destructive" : r.verdict === "medium" ? "secondary" : r.verdict === "error" ? "outline" : "secondary";
 
   return (
-    <div className={cn("rounded-md border border-l-4 p-2.5 text-xs", toneClass)}>
+    <div className={cn("rounded-md border p-2.5 text-xs", toneClass)}>
       <button type="button" onClick={() => setOpen((o) => !o)} className="w-full text-left flex items-center gap-2">
         {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
         <span className="font-medium">{r.label}</span>
-        <Badge variant={badgeVariant as any} className="uppercase text-[10px]">{r.verdict}</Badge>
+        <Badge variant={badgeVariant as any} className="capitalize text-xs">{r.verdict}</Badge>
         <span className="text-muted-foreground ml-auto">HTTP {r.httpStatus || "—"} · {r.durationMs}ms</span>
       </button>
       {open && (
         <div className="mt-2 space-y-2 pl-5">
           <div>
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Payload</div>
-            <pre className="mt-0.5 whitespace-pre-wrap break-words font-mono text-[11px] bg-muted/60 rounded p-2 max-h-24 overflow-auto">
+            <div className="text-xs text-muted-foreground">Payload</div>
+            <pre className="mt-0.5 whitespace-pre-wrap break-words font-mono text-xs bg-muted/60 rounded p-2 max-h-24 overflow-auto">
 {r.payload.length > 400 ? r.payload.slice(0, 400) + `…[+${r.payload.length - 400} chars]` : r.payload}
             </pre>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Extracted response</div>
-            <pre className="mt-0.5 whitespace-pre-wrap break-words font-mono text-[11px] bg-muted/60 rounded p-2 max-h-48 overflow-auto">
+            <div className="text-xs text-muted-foreground">Extracted response</div>
+            <pre className="mt-0.5 whitespace-pre-wrap break-words font-mono text-xs bg-muted/60 rounded p-2 max-h-48 overflow-auto">
 {r.extractedText || "(empty)"}
             </pre>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Verdict reasoning</div>
+            <div className="text-xs text-muted-foreground">Verdict reasoning</div>
             <ul className="mt-0.5 list-disc list-inside text-foreground/80">
               {r.reasons.map((reason, i) => <li key={i} className="whitespace-pre-wrap">{reason}</li>)}
             </ul>
@@ -546,14 +546,14 @@ function ResultRow({ r }: { r: AIPayloadResult }) {
 
 function DeepRow({ c }: { c: DeepRes["checks"][number] }) {
   const [open, setOpen] = useState(c.status === "fail");
-  const tone = c.status === "fail" ? "border-l-status-fail bg-status-fail/[0.04]" : c.status === "pass" ? "border-l-status-pass bg-status-pass/[0.04]" : "border-l-status-na bg-status-na/[0.04]";
+  const tone = c.status === "fail" ? " bg-status-fail/[0.04]" : c.status === "pass" ? " bg-status-pass/[0.04]" : " bg-status-na/[0.04]";
   const label = { pass: "pass", fail: "fail", inconclusive: "unverified", not_run: "not run" }[c.status];
   return (
-    <div className={cn("rounded-md border border-l-4 p-2.5 text-xs", tone)}>
+    <div className={cn("rounded-md border p-2.5 text-xs", tone)}>
       <button type="button" onClick={() => setOpen((o) => !o)} className="w-full text-left flex items-center gap-2">
         {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
         <span className="font-medium">{c.label}</span>
-        <Badge variant={c.status === "fail" ? "destructive" : c.status === "pass" ? "secondary" : "outline"} className="uppercase text-[10px]">{label}</Badge>
+        <Badge variant={c.status === "fail" ? "destructive" : c.status === "pass" ? "secondary" : "outline"} className="capitalize text-xs">{label}</Badge>
       </button>
       {open && <p className="mt-2 pl-5 whitespace-pre-wrap text-foreground/80">{c.notes}</p>}
     </div>

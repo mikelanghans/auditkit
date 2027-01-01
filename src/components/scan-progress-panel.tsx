@@ -131,7 +131,7 @@ export function ScanProgressPanel({
           )}
           {title}
         </div>
-        <div className="text-[10px] tabular-nums text-muted-foreground">
+        <div className="text-xs tabular-nums text-muted-foreground">
           started {fmtTime(startedAt)} · {fmtDur(totalElapsed)}
         </div>
       </div>
@@ -155,7 +155,7 @@ export function ScanProgressPanel({
               <span className={cn("flex-1", inProgress ? "text-foreground" : "text-muted-foreground")}>
                 {e.label}
               </span>
-              <span className="tabular-nums text-[10px] text-muted-foreground/80 shrink-0">
+              <span className="tabular-nums text-xs text-muted-foreground/80 shrink-0">
                 {fmtTime(e.startedAt)}
                 {e.completedAt ? <> · {fmtDur(dur)}</> : inProgress ? <> · {fmtDur(dur)}…</> : null}
               </span>
@@ -165,12 +165,12 @@ export function ScanProgressPanel({
       </ol>
 
       {state === "error" && errorMessage ? (
-        <div className="rounded border border-status-fail/40 bg-status-fail/5 p-2 text-[11px] text-status-fail">
+        <div className="rounded border border-status-fail/40 bg-status-fail/5 p-2 text-xs text-status-fail">
           {errorMessage}
         </div>
       ) : null}
       {state === "success" && finalSummary ? (
-        <div className="rounded border border-status-pass/40 bg-status-pass/5 p-2 text-[11px] text-foreground/80">
+        <div className="rounded border border-status-pass/40 bg-status-pass/5 p-2 text-xs text-foreground/80">
           {finalSummary}
         </div>
       ) : null}

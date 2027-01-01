@@ -88,7 +88,7 @@ export function CaptureInbox({ auditId, items }: { auditId: string; items: { id:
                   {file ? <span className="truncate max-w-[220px]">{file.name}</span> : "Screenshot, HAR or file"}
                   <input type="file" className="hidden" accept="image/*,.har,.pdf,.txt,.json,.log" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
                 </label>
-                <span className="text-[11px] text-muted-foreground flex-1">Secrets are redacted before saving.</span>
+                <span className="text-xs text-muted-foreground flex-1">Secrets are redacted before saving.</span>
                 <Button size="sm" onClick={capture} disabled={saving}>{saving && <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />} Capture</Button>
               </div>
             </div>

@@ -14,7 +14,7 @@ import { toast } from "sonner";
 
 
 export const Route = createFileRoute("/_authenticated/clients/")({
-  head: () => ({ meta: [{ title: "Clients — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Clients | AuditKit" }] }),
   component: ClientsPage,
 });
 
@@ -35,7 +35,7 @@ function ClientsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Clients</h1>
+          <h1 className="page-title">Clients</h1>
           <p className="text-sm text-muted-foreground">Organizations you audit.</p>
         </div>
         <NewClientDialog />
@@ -44,21 +44,19 @@ function ClientsPage() {
       {list.isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : list.data && list.data.length > 0 ? (
-        <div className="grid gap-3">
+        <Card className="divide-y overflow-hidden">
           {list.data.map((c) => (
-            <Link key={c.id} to="/clients/$id" params={{ id: c.id }} className="group block">
-              <Card className="p-4 flex items-center justify-between hover:border-navy/40 transition-colors">
+            <Link key={c.id} to="/clients/$id" params={{ id: c.id }} className="group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-muted/60">
                 <div>
-                  <div className="font-medium">{c.name}</div>
+                  <div className="font-semibold">{c.name}</div>
                   <div className="text-sm text-muted-foreground">
                     {c.contact_name || "—"}{c.contact_email ? ` · ${c.contact_email}` : ""}
                   </div>
                 </div>
                 <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-navy transition-colors" />
-              </Card>
             </Link>
           ))}
-        </div>
+        </Card>
       ) : (
         <Card className="p-10 text-center">
           <p className="text-sm text-muted-foreground mb-4">No clients yet.</p>
@@ -189,7 +187,7 @@ export function AgenticFeaturesField({ value, onChange, nested = false }: { valu
     <div className={nested ? "space-y-1.5" : "space-y-1.5 rounded-md border p-3"}>
       <div className="flex items-start justify-between gap-3">
         <Label htmlFor="has-agentic" className="text-sm font-medium leading-snug">
-          Does this app give an AI system the ability to take actions on a user's behalf — calling APIs, executing code, accessing files, or operating autonomously across multiple steps without a human approving each one?
+          Does this app give an AI system the ability to take actions on a user's behalf: calling APIs, executing code, accessing files, or operating autonomously across multiple steps without a human approving each one?
         </Label>
         <input
           id="has-agentic"

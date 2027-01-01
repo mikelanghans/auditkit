@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ArrowLeft, Printer, Download, ChevronDown, ShieldCheck, ShieldAlert, AlertOctagon, Check, X, AlertTriangle, Minus, Brain, CheckCircle2, RefreshCw, ExternalLink, Wrench } from "lucide-react";
+import { ArrowLeft, Printer, Download, ChevronDown, ShieldCheck, ShieldAlert, AlertOctagon, Check, X, AlertTriangle, Minus, Layers, CheckCircle2, RefreshCw, ExternalLink, Wrench } from "lucide-react";
 import { SeverityBadge } from "@/components/severity-badge";
 import { EvidenceBlocks } from "@/components/evidence-blocks";
 import { explanationBullets, useFindingExplanation } from "@/components/explain-button";
@@ -50,7 +50,7 @@ import {
 
 
 export const Route = createFileRoute("/_authenticated/audits/$id/report")({
-  head: () => ({ meta: [{ title: "Report — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Report | AuditKit" }] }),
   component: ReportPage,
 });
 
@@ -372,11 +372,11 @@ function ReportPage() {
 
   return (
     <div className="space-y-6 print:space-y-4">
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link to="/audits/$id" params={{ id }} className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4 mr-1" /> Back to audit
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" asChild>
             <Link to="/audits/$id/fixes" params={{ id }}>
               <Wrench className="h-4 w-4 mr-1" /> Fix plan
@@ -421,10 +421,10 @@ function ReportPage() {
         </div>
       </div>
 
-      <div ref={reportRef} className="bg-card border rounded-xl p-8 print:border-0 print:p-0">
-        <header className="border-b pb-6 mb-6">
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Security Audit Report</p>
-          <h1 className="text-3xl font-semibold tracking-tight mt-1">{audit.data?.title}</h1>
+      <div ref={reportRef} className="bg-card border rounded-lg p-5 sm:p-10 print:border-0 print:p-0">
+        <header className="border-b-2 border-foreground pb-6 mb-8">
+          <p className="text-xs text-muted-foreground">Security Audit Report</p>
+          <h1 className="text-4xl font-bold tracking-tight mt-2">{audit.data?.title}</h1>
           <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <Meta label="Client" value={audit.data?.client?.name} />
             <Meta label="Contact" value={audit.data?.client?.contact_name} />
@@ -458,7 +458,7 @@ function ReportPage() {
 
         {failedItems.length > 0 && (
           <section className="mb-8">
-            <h2 className="text-lg font-semibold border-b pb-2 mb-3">
+            <h2 className="text-xl font-bold border-b border-foreground pb-2 mb-3">
               Issues ({failedItems.length})
             </h2>
             <div className="space-y-3">
@@ -486,7 +486,7 @@ function ReportPage() {
 
         {acceptedItems.length > 0 && (
           <section className="mb-8 break-inside-avoid">
-            <h2 className="text-lg font-semibold border-b pb-2 mb-3">Accepted risks ({acceptedItems.length})</h2>
+            <h2 className="text-xl font-bold border-b border-foreground pb-2 mb-3">Accepted risks ({acceptedItems.length})</h2>
             <p className="text-xs text-muted-foreground mb-2">Failed checks the client has chosen to accept for now. They count as failures in the score and reopen on the date shown.</p>
             <table className="w-full text-sm">
               <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-1">Check</th><th>Severity</th><th>Accepted by</th><th>Until</th><th>Reason</th></tr></thead>
@@ -522,7 +522,7 @@ function ReportPage() {
 
         {grouped.map(([cat, list]) => (
           <section key={cat} className="mb-6 break-inside-avoid">
-            <h2 className="text-lg font-semibold border-b pb-2 mb-3">{cat}</h2>
+            <h2 className="text-xl font-bold border-b border-foreground pb-2 mb-3">{cat}</h2>
             <div className="space-y-3">
               {list.map((it: any) => {
                 const f = map.get(it.id);
@@ -579,20 +579,20 @@ function ExecutiveSummary({
   const tone = gradeTone(grade);
   const scoreCls = {
     pass: "text-status-pass",
-    warn: "text-status-na",
+    warn: "text-status-warn",
     fail: "text-status-fail",
     muted: "text-foreground",
   }[tone];
   const ringCls = {
-    pass: "ring-status-pass/30 bg-status-pass/[0.06]",
-    warn: "ring-status-na/30 bg-status-na/[0.06]",
-    fail: "ring-status-fail/30 bg-status-fail/[0.06]",
-    muted: "ring-border bg-muted/30",
+    pass: "border-status-pass/40 bg-status-pass/[0.06]",
+    warn: "border-status-warn/40 bg-status-warn/[0.06]",
+    fail: "border-status-fail/40 bg-status-fail/[0.06]",
+    muted: "bg-muted/30",
   }[tone];
   const verdictTone =
     verdict.verdict === "go" ? "border-status-pass/50 bg-status-pass/[0.08] text-status-pass" :
-    verdict.verdict === "fix-first" ? "border-status-na/50 bg-status-na/[0.08] text-status-na" :
-    verdict.verdict === "insufficient" ? "border-status-na/50 bg-muted/40 text-status-na" :
+    verdict.verdict === "fix-first" ? "border-status-warn/50 bg-status-warn/[0.08] text-status-warn" :
+    verdict.verdict === "insufficient" ? "border-status-warn/50 bg-muted/40 text-status-warn" :
     "border-status-fail/60 bg-status-fail/[0.08] text-status-fail";
 
   return (
@@ -604,14 +604,14 @@ function ExecutiveSummary({
         </div>
       </div>
 
-      <div className="rounded-xl border p-5">
-        <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Assessment coverage</div>
-        <div className="text-3xl font-semibold tracking-tight mt-1">
-          Assessment {Math.round(coverage.ratio * 100)}% complete — {coverage.assessed} of {coverage.total} checks run.
+      <div className="rounded-lg border p-5">
+        <div className="text-xs text-muted-foreground">Assessment coverage</div>
+        <div className="text-2xl font-bold tracking-tight mt-1">
+          Assessment {Math.round(coverage.ratio * 100)}% complete: {coverage.assessed} of {coverage.total} checks run
         </div>
         <div className="mt-3 h-2 w-full rounded-full bg-muted overflow-hidden">
           <div
-            className={cn("h-full rounded-full", coverage.sufficient ? "bg-status-pass" : "bg-status-na")}
+            className={cn("h-full rounded-full", coverage.sufficient ? "bg-status-pass" : "bg-status-warn")}
             style={{ width: `${Math.round(coverage.ratio * 100)}%` }}
           />
         </div>
@@ -623,28 +623,28 @@ function ExecutiveSummary({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_2fr] gap-4">
-        <div className={cn("rounded-xl ring-1 p-5 flex items-center gap-4", ringCls)}>
+        <div className={cn("rounded-lg border p-5 flex items-center gap-4", ringCls)}>
           <div className="flex flex-col items-center">
             <div className={cn("text-4xl font-semibold tabular-nums leading-none", scoreCls)}>
               {score ?? "—"}
             </div>
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground mt-1">/ 100</div>
+            <div className="text-xs text-muted-foreground mt-1">/ 100</div>
           </div>
           <div className="h-12 w-px bg-border" />
           <div>
             <div className={cn("font-mono text-2xl font-semibold leading-none", scoreCls)}>{grade}</div>
-            <div className="text-[11px] text-muted-foreground mt-1 max-w-[16rem]">
-              Score among items assessed so far — not a whole-app grade.
+            <div className="text-xs text-muted-foreground mt-1 max-w-[16rem]">
+              Score among items assessed so far, not a whole-app grade.
             </div>
           </div>
         </div>
 
-        <div className={cn("rounded-xl border p-4 flex items-start gap-3", verdictTone)}>
+        <div className={cn("rounded-lg border p-4 flex items-start gap-3", verdictTone)}>
           {verdict.verdict === "go" && <ShieldCheck className="h-6 w-6 shrink-0 mt-0.5" />}
           {(verdict.verdict === "fix-first" || verdict.verdict === "insufficient") && <ShieldAlert className="h-6 w-6 shrink-0 mt-0.5" />}
           {verdict.verdict === "block" && <AlertOctagon className="h-6 w-6 shrink-0 mt-0.5" />}
           <div>
-            <div className="text-[10px] uppercase tracking-widest opacity-80">Launch Recommendation</div>
+            <div className="text-xs opacity-80">Launch Recommendation</div>
             <div className="font-semibold text-base mt-0.5">{verdict.label}</div>
             <div className="text-xs text-muted-foreground mt-1">{verdict.reason}</div>
           </div>
@@ -653,9 +653,9 @@ function ExecutiveSummary({
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <RiskTile label="Critical" count={risk.critical} cls="bg-status-fail/[0.08] border-status-fail/40 text-status-fail" />
-        <RiskTile label="High" count={risk.high} cls="bg-orange-500/[0.08] border-orange-500/40 text-orange-600 dark:text-orange-400" />
-        <RiskTile label="Medium" count={risk.medium} cls="bg-status-na/[0.08] border-status-na/40 text-status-na" />
-        <RiskTile label="Low" count={risk.low} cls="bg-blue-500/[0.08] border-blue-500/40 text-blue-600 dark:text-blue-400" />
+        <RiskTile label="High" count={risk.high} cls="bg-sev-high/[0.08] border-sev-high/40 text-sev-high" />
+        <RiskTile label="Medium" count={risk.medium} cls="bg-status-warn/[0.08] border-status-warn/40 text-status-warn" />
+        <RiskTile label="Low" count={risk.low} cls="bg-sev-low/[0.08] border-sev-low/40 text-sev-low" />
       </div>
 
       <div className="text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
@@ -671,7 +671,7 @@ function ExecutiveSummary({
 function RiskTile({ label, count, cls }: { label: string; count: number; cls: string }) {
   return (
     <div className={cn("rounded-lg border px-3 py-2 flex items-baseline justify-between", cls)}>
-      <span className="text-xs font-semibold uppercase tracking-wide">{label}</span>
+      <span className="text-xs font-semibold">{label}</span>
       <span className="text-xl font-semibold tabular-nums">{count}</span>
     </div>
   );
@@ -685,9 +685,9 @@ const SEVERITY_LABEL: Record<string, string> = {
 };
 const SEVERITY_BANNER: Record<string, string> = {
   critical: "bg-status-fail/15 text-status-fail border-status-fail/40",
-  high: "bg-orange-500/15 text-orange-600 dark:text-orange-300 border-orange-500/40",
-  medium: "bg-status-na/15 text-status-na border-status-na/40",
-  low: "bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/40",
+  high: "bg-sev-high/15 text-sev-high border-sev-high/40",
+  medium: "bg-status-warn/15 text-status-warn border-status-warn/40",
+  low: "bg-sev-low/15 text-sev-low border-sev-low/40",
 };
 const SEVERITY_LIKELIHOOD: Record<string, string> = {
   critical: "High",
@@ -731,7 +731,7 @@ function FailedFindingCard({
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
-      <Card ref={ref} className={cn("border-l-4 overflow-hidden", "border-l-status-fail")}>
+      <Card ref={ref} className={cn(" overflow-hidden", "")}>
         <CollapsibleTrigger asChild>
           <button
             type="button"
@@ -742,16 +742,15 @@ function FailedFindingCard({
             )}
           >
             <span
-              className="shrink-0 inline-flex items-center justify-center h-7 w-7 rounded-full bg-foreground/10 border border-current/40 text-xs font-bold"
+              className="shrink-0 inline-flex items-center justify-center h-8 w-8 rounded-sm bg-foreground text-background text-sm font-bold"
               title={`Priority ${priority}`}
             >
               {priority}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-bold uppercase tracking-widest">Priority {priority}</span>
-                <span className="text-[10px] font-bold uppercase tracking-widest">{label}</span>
-                <span className="text-[10px] uppercase tracking-widest opacity-70">· Auto detected</span>
+                <span className="text-xs font-bold">{label}</span>
+                <span className="text-xs opacity-70">· Auto detected</span>
               </div>
               <div className="font-semibold text-foreground mt-0.5 truncate">{item.title}</div>
             </div>
@@ -789,7 +788,7 @@ function FailedFindingCard({
 
             <DetailRow label="Why should I care?">
               {exp ? (
-                <ul className="border-l-2 border-amber-500/40 pl-3 space-y-1.5 text-sm">
+                <ul className="list-disc pl-5 space-y-1.5 text-sm">
                   {explanationBullets(exp).map((l, i) => (
                     <li key={i}>{l}</li>
                   ))}
@@ -834,7 +833,7 @@ function FailedFindingCard({
 function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">{label}</div>
+      <div className="text-xs font-semibold text-muted-foreground mb-1.5">{label}</div>
       {children}
     </div>
   );
@@ -843,7 +842,7 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md border bg-muted/30 px-3 py-2">
-      <div className="text-[10px] uppercase tracking-widest text-muted-foreground">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className="font-semibold mt-0.5">{value}</div>
     </div>
   );
@@ -852,7 +851,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function Meta({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <div className="text-xs uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className="font-medium">{value || "—"}</div>
     </div>
   );
@@ -866,7 +865,7 @@ function StatusPill({ status }: { status: string | null | undefined }) {
     na: "bg-status-na/15 text-status-na border-status-na/40",
   }[status] ?? "";
   return (
-    <span className={cn("inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold uppercase", cls)}>
+    <span className={cn("inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold", cls)}>
       {status}
     </span>
   );
@@ -881,7 +880,7 @@ function ScopeSnapshot({
 }) {
   if (items.length === 0) return null;
   return (
-    <section className="mb-8 rounded-xl border bg-muted/20 p-5 break-inside-avoid">
+    <section className="mb-8 rounded-lg border bg-muted/20 p-5 break-inside-avoid">
       <div className="flex items-baseline justify-between mb-4">
         <h2 className="text-lg font-semibold">Audit Scope Snapshot</h2>
         <div className="font-mono text-xs text-muted-foreground">
@@ -893,14 +892,14 @@ function ScopeSnapshot({
           const Icon = it.status === "pass" ? Check : it.status === "warn" ? AlertTriangle : X;
           const tone =
             it.status === "pass" ? "text-status-pass border-status-pass/40 bg-status-pass/[0.06]" :
-            it.status === "warn" ? "text-status-na border-status-na/40 bg-status-na/[0.06]" :
+            it.status === "warn" ? "text-status-warn border-status-warn/40 bg-status-warn/[0.06]" :
             "text-status-fail border-status-fail/40 bg-status-fail/[0.06]";
           return (
             <div key={it.cat} className={cn("rounded-lg border p-3 flex flex-col gap-2", tone)}>
               <div className="text-sm font-semibold text-foreground truncate" title={it.cat}>{it.cat}</div>
               <div className="flex items-center justify-between">
                 <Icon className="h-5 w-5" />
-                <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {it.pass}/{it.total}
                 </span>
               </div>
@@ -931,13 +930,13 @@ function PassFindingCard({
   const isUnanswered = !status || isInconclusive;
   const Icon = isPass ? Check : isNa ? Minus : AlertTriangle;
   const tone = isPass
-    ? "border-l-status-pass"
+    ? ""
     : isNa
-    ? "border-l-muted-foreground/40"
-    : "border-l-status-na";
+    ? ""
+    : "";
 
   return (
-    <Card className={cn("border-l-4 p-4 space-y-3", tone)}>
+    <Card className={cn(" p-4 space-y-3", tone)}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -947,10 +946,10 @@ function PassFindingCard({
           </div>
         </div>
         <div className={cn(
-          "inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-wide shrink-0",
+          "inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold shrink-0",
           isPass && "bg-status-pass/15 text-status-pass",
           isNa && "bg-muted text-muted-foreground",
-          isUnanswered && "bg-status-na/15 text-status-na",
+          isUnanswered && "bg-status-warn/15 text-status-warn",
         )}>
           <Icon className="h-3.5 w-3.5" />
           {isResolved ? "Resolved" : isPass ? "Passed" : isNa ? "N/A" : isInconclusive ? "Not verified" : "Unanswered"}
@@ -976,7 +975,7 @@ function PassFindingCard({
       <DetailRow label="Recommendation">
         <p className="text-sm text-muted-foreground">
           {isPass
-            ? "No action required — keep this control in place and re-verify on the next audit."
+            ? "No action required. Keep this control in place and re-verify on the next audit."
             : isNa
             ? "No action required. Re-evaluate if scope changes."
             : isInconclusive
@@ -1000,21 +999,21 @@ type ArchFinding = {
 
 const ARCH_SEV_BANNER: Record<string, string> = {
   critical: "bg-status-fail/15 text-status-fail border-status-fail/40",
-  high: "bg-orange-500/15 text-orange-600 dark:text-orange-300 border-orange-500/40",
-  medium: "bg-status-na/15 text-status-na border-status-na/40",
-  low: "bg-blue-500/15 text-blue-600 dark:text-blue-300 border-blue-500/40",
+  high: "bg-sev-high/15 text-sev-high border-sev-high/40",
+  medium: "bg-status-warn/15 text-status-warn border-status-warn/40",
+  low: "bg-sev-low/15 text-sev-low border-sev-low/40",
 };
 
 function ArchitecturalRiskSection({ findings }: { findings: ArchFinding[] }) {
   if (!findings || findings.length === 0) return null;
   return (
     <section className="mb-6 break-inside-avoid">
-      <h2 className="text-lg font-semibold border-b pb-2 mb-3 flex items-center gap-2">
-        <Brain className="h-5 w-5 text-cyan-600" />
+      <h2 className="text-xl font-bold border-b border-foreground pb-2 mb-3 flex items-center gap-2">
+        <Layers className="h-5 w-5 text-foreground" />
         Architectural Risk Assessment
       </h2>
       <p className="text-sm text-muted-foreground mb-3">
-        Cross-cutting structural observations that span multiple files — duplicated systems,
+        Cross-cutting structural observations that span multiple files: duplicated systems,
         inconsistent enforcement, and privilege concentration that line-level scans cannot see.
       </p>
       <div className="space-y-3">
@@ -1023,11 +1022,11 @@ function ArchitecturalRiskSection({ findings }: { findings: ArchFinding[] }) {
           const bannerCls = ARCH_SEV_BANNER[sev] ?? ARCH_SEV_BANNER.medium;
           const files: string[] = Array.isArray(f.affected_files) ? f.affected_files : [];
           return (
-            <Card key={f.id} className="border-l-4 border-l-slate-700 overflow-hidden">
+            <Card key={f.id} className=" overflow-hidden">
               <div className={cn("px-4 py-3 flex items-center gap-3 border-b", bannerCls)}>
-                <Brain className="h-5 w-5 shrink-0" />
+                <Layers className="h-5 w-5 shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-bold uppercase tracking-widest">
+                  <div className="text-xs font-bold capitalize">
                     {sev} · Architectural
                   </div>
                   <div className="font-semibold text-foreground mt-0.5">{f.title}</div>
@@ -1044,8 +1043,8 @@ function ArchitecturalRiskSection({ findings }: { findings: ArchFinding[] }) {
                   </div>
                 )}
                 {Array.isArray(f.fix_steps) && f.fix_steps.length > 0 && (
-                  <div className="rounded-md border border-cyan-500/30 bg-cyan-500/5 px-3 py-2 text-sm">
-                    <div className="text-[10px] font-semibold uppercase tracking-widest text-cyan-700 dark:text-cyan-300 mb-1.5">
+                  <div className="rounded-md border border-border bg-muted px-3 py-2 text-sm">
+                    <div className="text-xs font-semibold text-foreground mb-1.5">
                       Project-specific fix steps
                     </div>
                     <ol className="list-decimal pl-5 space-y-1 text-foreground/90 leading-relaxed">
@@ -1057,14 +1056,14 @@ function ArchitecturalRiskSection({ findings }: { findings: ArchFinding[] }) {
                 )}
                 {files.length > 0 && (
                   <div>
-                    <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5">
+                    <div className="text-xs font-semibold text-muted-foreground mb-1.5">
                       Affected files
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {files.map((p) => (
                         <code
                           key={p}
-                          className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-mono"
+                          className="rounded bg-muted px-1.5 py-0.5 text-xs font-mono"
                         >
                           {p}
                         </code>
@@ -1105,7 +1104,7 @@ function ResolvedFindingsAppendix({ auditId }: { auditId: string }) {
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm border border-border rounded-md">
-          <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/40 text-xs text-muted-foreground">
             <tr>
               <th className="text-left p-2 font-medium">Finding</th>
               <th className="text-left p-2 font-medium">Category</th>
@@ -1124,7 +1123,7 @@ function ResolvedFindingsAppendix({ auditId }: { auditId: string }) {
                 </td>
                 <td className="p-2">
                   <span className={cn(
-                    "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                    "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold",
                     r.resolved_via === "automated_rescan"
                       ? "bg-status-pass/15 text-status-pass"
                       : "bg-primary/10 text-primary",
@@ -1194,7 +1193,7 @@ function CodeAuditSection({ auditId, titleOf }: { auditId: string; titleOf?: (it
   };
   return (
     <section className="mb-8 break-inside-avoid">
-      <h2 className="text-lg font-semibold border-b pb-2 mb-1">Code-level findings</h2>
+      <h2 className="text-xl font-bold border-b border-foreground pb-2 mb-1">Code-level findings</h2>
       <p className="text-xs text-muted-foreground mb-3">
         From a source-code review of the application. Confirmed findings were verified independently; findings that need
         validation depend on a deployment fact to be checked with your team.
@@ -1203,7 +1202,7 @@ function CodeAuditSection({ auditId, titleOf }: { auditId: string; titleOf?: (it
         {sorted.map((r) => (
           <Card key={r.id} className="p-4 space-y-1.5 break-inside-avoid">
             <div className="flex items-center gap-2 flex-wrap text-xs">
-              <span className="font-semibold uppercase tracking-wide">
+              <span className="font-semibold capitalize">
                 {r.verdict === "confirmed" ? r.severity ?? "confirmed" : "needs validation"}
               </span>
             </div>

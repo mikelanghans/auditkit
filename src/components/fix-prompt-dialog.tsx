@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Sparkles, Copy, Check, CheckCircle2, ExternalLink, Loader2, Wand2 } from "lucide-react";
+import { Copy, Check, CheckCircle2, ExternalLink, Loader2, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { generateFixPrompt, type FixTarget } from "@/lib/fix-prompt.functions";
 
@@ -111,18 +111,18 @@ export function FixPromptButton({
           onClick={openDialog}
           className={buttonClassName ?? (hasGeneratedPrompt
             ? "border-status-pass/50 bg-status-pass/10 text-status-pass hover:bg-status-pass/15 hover:text-status-pass"
-            : "border-purple-500/40 text-purple-600 hover:bg-purple-500/5 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300")}
+            : "border-border text-foreground hover:bg-muted hover:text-foreground")}
         >
           {hasGeneratedPrompt
             ? <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />
-            : <Wand2 className="h-3.5 w-3.5 mr-1.5" />}
+            : <Wrench className="h-3.5 w-3.5 mr-1.5" />}
           {buttonLabel ?? (hasGeneratedPrompt ? "Fix Generated" : "Generate Fix")}
         </Button>
-        <span className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground flex items-center gap-1">
+        <span className="mt-1 text-xs text-muted-foreground flex items-center gap-1">
           {hasGeneratedPrompt ? (
             <><CheckCircle2 className="h-2.5 w-2.5 text-status-pass" /> Ready for {generatedTargets.map((target) => target.label).join(" · ")}</>
           ) : (
-            <><Sparkles className="h-2.5 w-2.5" /> AI assisted · Lovable · Cursor · Claude</>
+            <>For Lovable, Cursor or Claude</>
           )}
         </span>
       </div>
@@ -132,7 +132,7 @@ export function FixPromptButton({
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Wand2 className="h-4 w-4 text-purple-500" /> Remediation prompt
+              <Wrench className="h-4 w-4 text-foreground" /> Remediation prompt
             </DialogTitle>
             <DialogDescription>
               AI-written starting point, not a guaranteed fix. Check what the tool changed, publish, then re-scan: only a passing re-scan closes it.
@@ -159,7 +159,7 @@ export function FixPromptButton({
                   <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground py-10">
                     <span>No prompt yet for {t.label}.</span>
                     <Button type="button" size="sm" variant="outline" onClick={() => loadIfNeeded(t.id)}>
-                      <Wand2 className="h-3.5 w-3.5 mr-1.5" /> Generate {t.label} prompt
+                      <Wrench className="h-3.5 w-3.5 mr-1.5" /> Generate {t.label} prompt
                     </Button>
                   </div>
                 )}
@@ -167,8 +167,8 @@ export function FixPromptButton({
             ))}
           </Tabs>
 
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground flex items-center gap-1">
-            <Sparkles className="h-2.5 w-2.5" /> AI Generated
+          <p className="text-xs text-muted-foreground flex items-center gap-1">
+            AI generated
           </p>
 
           <DialogFooter className="gap-2 sm:gap-2">
@@ -180,7 +180,7 @@ export function FixPromptButton({
               <Button
                 type="button"
                 asChild
-                className="bg-purple-600 hover:bg-purple-700 text-white"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground"
                 disabled={!prompts[active]}
               >
                 <a href={meta.openUrl} target="_blank" rel="noreferrer">

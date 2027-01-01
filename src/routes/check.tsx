@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { AlertTriangle, CheckCircle2, Copy, Loader2, Lock, ShieldCheck, ShieldAlert } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Copy, Loader2, Lock, ShieldAlert } from "lucide-react";
 import { startPublicCheck, getPublicReport } from "@/lib/public-check.functions";
 import type { PublicCheckSummary, PublicCheckTeaser } from "@/lib/public-check-core";
 import type { OwnershipProof } from "@/lib/public-check-proof";
 import type { SecretFinding, Severity } from "@/lib/bundle-secrets";
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,19 +17,19 @@ export const Route = createFileRoute("/check")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Is your app leaking API keys? — Free check" },
+      { title: "Is your app leaking API keys? Free check" },
       {
         name: "description",
         content:
           "Free check for secret keys (Stripe, Supabase service role, OpenAI, AWS and more) exposed in your website's JavaScript.",
       },
-      { property: "og:title", content: "Is your app leaking API keys? — Free check" },
+      { property: "og:title", content: "Is your app leaking API keys? Free check" },
       {
         property: "og:description",
         content: "Paste your URL. Finds secret keys (Stripe, Supabase, OpenAI, AWS and more) exposed in your site's code.",
       },
       { property: "og:url", content: "https://auditkit.syncopateddynamics.com/check" },
-      { name: "twitter:title", content: "Is your app leaking API keys? — Free check" },
+      { name: "twitter:title", content: "Is your app leaking API keys? Free check" },
       {
         name: "twitter:description",
         content: "Paste your URL. Finds secret keys (Stripe, Supabase, OpenAI, AWS and more) exposed in your site's code.",
@@ -41,10 +42,10 @@ export const Route = createFileRoute("/check")({
 const BOOKING_URL = import.meta.env.VITE_SAFESHIP_BOOKING_URL as string | undefined;
 
 const SEVERITY_STYLE: Record<Severity, string> = {
-  critical: "bg-red-600 text-white",
-  high: "bg-orange-500 text-white",
-  medium: "bg-amber-400 text-black",
-  low: "bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100",
+  critical: "bg-sev-critical text-primary-foreground",
+  high: "bg-sev-high text-primary-foreground",
+  medium: "bg-marker text-marker-foreground",
+  low: "bg-muted text-muted-foreground",
 };
 
 const CLAIM_KEY = "auditkit-check-claim";
@@ -101,7 +102,7 @@ function SeverityChip({ severity, count }: { severity: Severity; count?: number 
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold capitalize",
+        "inline-flex items-center rounded-sm px-1.5 py-0.5 text-xs font-semibold capitalize",
         SEVERITY_STYLE[severity],
       )}
     >
@@ -183,23 +184,24 @@ function PublicCheckPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <div className="bg-navy text-navy-foreground py-12 px-6 text-center">
-        <div className="flex items-center justify-center gap-2 text-sm font-semibold text-white/80">
-          <ShieldCheck className="h-5 w-5" />
-          AuditKit · SafeShip
+      <div className="bg-marker px-6 py-10 text-marker-foreground">
+        <div className="mx-auto max-w-2xl px-6">
+        <div>
+          <Logo />
         </div>
-        <h1 className="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight">
+        <h1 className="poster mt-8 text-4xl leading-[1.02] sm:text-5xl">
           Is your app leaking API keys?
         </h1>
-        <p className="mt-3 text-white/75 max-w-xl mx-auto">
+        <p className="mt-4 max-w-xl">
           AI app builders make it easy to ship a secret key to every visitor&apos;s browser. Check
           the JavaScript your site serves for Stripe, Supabase service-role, OpenAI, AWS and other
           keys. You&apos;ll add one DNS record first to prove the site is yours.
         </p>
+        </div>
       </div>
 
       <div className="flex-1 w-full max-w-2xl mx-auto p-6 space-y-6">
-        <form onSubmit={onCheck} className="bg-card border rounded-xl p-6 shadow-sm space-y-4">
+        <form onSubmit={onCheck} className="bg-card border rounded-lg p-6 space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="url">Website address</Label>
             <div className="flex gap-2">
@@ -261,21 +263,21 @@ function PublicCheckPage() {
             </div>
           )}
           {error && (
-            <div className="rounded-md border border-red-500/40 bg-red-500/[0.06] p-3 text-sm text-red-700 dark:text-red-300">
+            <div className="rounded-md border border-status-fail/40 bg-status-fail/[0.06] p-3 text-sm text-status-fail">
               {error}
             </div>
           )}
         </form>
 
         {s && (
-          <div className="bg-card border rounded-xl p-6 shadow-sm space-y-4">
+          <div className="bg-card border rounded-lg p-6 space-y-4">
             <div className="flex items-start gap-3">
               {serious > 0 ? (
-                <ShieldAlert className="h-8 w-8 text-red-600 shrink-0" />
+                <ShieldAlert className="h-8 w-8 text-status-fail shrink-0" />
               ) : s.complete ? (
-                <CheckCircle2 className="h-8 w-8 text-green-600 shrink-0" />
+                <CheckCircle2 className="h-8 w-8 text-status-pass shrink-0" />
               ) : (
-                <AlertTriangle className="h-8 w-8 text-amber-500 shrink-0" />
+                <AlertTriangle className="h-8 w-8 text-status-warn shrink-0" />
               )}
               <div>
                 <h2 className="text-lg font-semibold">
@@ -319,7 +321,7 @@ function PublicCheckPage() {
             )}
 
             {emailedTo && (
-              <div className="rounded-lg border border-green-600/30 bg-green-600/[0.06] p-4 text-sm">
+              <div className="rounded-lg border border-status-pass/30 bg-status-pass/[0.06] p-4 text-sm">
                 Your full report is on its way to <strong>{emailedTo}</strong>. If it isn&apos;t
                 there in a few minutes, check your spam folder.
               </div>
@@ -398,11 +400,11 @@ function PublicCheckPage() {
         )}
 
         {s && (
-          <div className="bg-navy text-navy-foreground rounded-xl p-6 space-y-2">
+          <div className="bg-navy text-navy-foreground rounded-lg p-6 space-y-2">
             <h3 className="font-semibold">
               Keys in the browser are only one way AI-built apps leak data
             </h3>
-            <p className="text-sm text-white/75">
+            <p className="text-sm text-navy-foreground/75">
               Missing Row Level Security, open storage buckets, and unprotected server functions
               don&apos;t show up in a public scan. A SafeShip SHIELD audit reviews your code,
               database policies and deployment, and gives you a prioritised fix list.
@@ -412,7 +414,7 @@ function PublicCheckPage() {
                 href={BOOKING_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex mt-2 items-center rounded-md bg-white px-4 py-2 text-sm font-medium text-navy hover:bg-white/90"
+                className="inline-flex mt-2 items-center rounded-md bg-card px-4 py-2 text-sm font-semibold text-navy hover:bg-card/90"
               >
                 Book a SHIELD audit
               </a>

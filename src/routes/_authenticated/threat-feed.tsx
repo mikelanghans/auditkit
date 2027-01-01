@@ -19,7 +19,7 @@ import { useLastRun } from "@/hooks/use-last-run";
 import { LastRunBadge } from "@/components/last-run-badge";
 
 export const Route = createFileRoute("/_authenticated/threat-feed")({
-  head: () => ({ meta: [{ title: "Threat Feed — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Threat Feed | AuditKit" }] }),
   component: ThreatFeed,
 });
 
@@ -92,7 +92,7 @@ function ThreatFeed() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Threat Feed</h1>
+          <h1 className="page-title">Threat Feed</h1>
           <p className="text-sm text-muted-foreground">
             Daily-ingested security advisories from GitHub and NVD, drafted into checklist items by AI.
           </p>
@@ -125,12 +125,12 @@ function ThreatFeed() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge variant="outline">{it.source.toUpperCase()}</Badge>
                     {it.suggested_severity && (
-                      <Badge variant={it.suggested_severity === "critical" || it.suggested_severity === "high" ? "destructive" : "secondary"}>
+                      <Badge variant={it.suggested_severity === "critical" || it.suggested_severity === "high" ? "destructive" : "secondary"} className="capitalize">
                         {it.suggested_severity}
                       </Badge>
                     )}
                     {it.is_relevant ? (
-                      <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">Relevant</Badge>
+                      <Badge className="border-status-pass/50 bg-card text-status-pass hover:bg-card">Relevant</Badge>
                     ) : (
                       <Badge variant="secondary">Low relevance</Badge>
                     )}
@@ -153,7 +153,7 @@ function ThreatFeed() {
               </div>
 
               <div className="rounded-md border bg-muted/30 p-3 space-y-1.5">
-                <div className="text-xs uppercase tracking-wide text-muted-foreground">Drafted checklist item</div>
+                <div className="text-xs text-muted-foreground">Drafted checklist item</div>
                 <div className="font-medium">{it.suggested_title ?? "—"}</div>
                 {it.suggested_risk && (
                   <div className="text-sm"><span className="text-muted-foreground">Risk: </span>{it.suggested_risk}</div>

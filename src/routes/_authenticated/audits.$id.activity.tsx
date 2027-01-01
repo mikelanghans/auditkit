@@ -20,7 +20,7 @@ import { AuditTrailPanel } from "@/components/audit-trail-panel";
 import { TrendCard } from "@/components/trend-card";
 
 export const Route = createFileRoute("/_authenticated/audits/$id/activity")({
-  head: () => ({ meta: [{ title: "Activity Log — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Activity Log | AuditKit" }] }),
   component: ActivityLogPage,
   errorComponent: ({ error }) => (
     <div className="p-6 text-sm text-destructive">Failed to load activity: {error instanceof Error ? error.message : String(error)}</div>
@@ -95,8 +95,7 @@ function ActivityLogPage() {
         </Link>
         <div className="mt-2 flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <History className="h-6 w-6" /> Activity Log
+            <h1 className="page-title"> Activity Log
             </h1>
             <p className="text-sm text-muted-foreground">Chronological record of every finding status change in this audit.</p>
           </div>
@@ -104,7 +103,7 @@ function ActivityLogPage() {
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" disabled={filtered.length === 0}>
                 <Download className="h-4 w-4 mr-1.5" /> Export
-                <Badge variant="secondary" className="ml-2 h-4 px-1.5 text-[10px]">{filtered.length}</Badge>
+                <Badge variant="secondary" className="ml-2 h-4 px-1.5 text-xs">{filtered.length}</Badge>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -147,7 +146,7 @@ function ActivityLogPage() {
               onClick={() => setEventFilter(k)}
             >
               {k === "all" ? "All" : EVENT_LABEL[k]}
-              <Badge variant="secondary" className="ml-1.5 h-4 px-1.5 text-[10px]">
+              <Badge variant="secondary" className="ml-1.5 h-4 px-1.5 text-xs">
                 {counts[k] ?? 0}
               </Badge>
             </Button>
@@ -175,7 +174,7 @@ function ActivityLogPage() {
         <div className="space-y-6">
           {grouped.map(([day, rows]) => (
             <section key={day}>
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">{day}</h2>
+              <h2 className="text-xs font-semibold text-muted-foreground mb-2">{day}</h2>
               <ol className="relative border-l border-border ml-3 space-y-3 py-1">
                 {rows.map((row) => (
                   <li key={row.id} className="ml-4">

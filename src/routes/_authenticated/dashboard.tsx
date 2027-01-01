@@ -4,13 +4,12 @@ import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Plus, ClipboardList, Users, AlertOctagon, ArrowRight, ExternalLink, ArrowUpDown } from "lucide-react";
+import { Plus, ExternalLink, ArrowUpDown } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import { computeSecurityScore, failuresBySeverity, gradeTone } from "@/lib/security-score";
@@ -18,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { BUILT_WITH_OPTIONS, type BuiltWith } from "@/lib/built-with";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Dashboard | AuditKit" }] }),
   component: Dashboard,
 });
 
@@ -160,22 +159,17 @@ function Dashboard() {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+          <h1 className="page-title">Dashboard</h1>
           <p className="text-sm text-muted-foreground">Security posture across all clients.</p>
         </div>
         <NewAuditDialog />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Stat label="Total clients" value={clients.data?.length ?? 0} icon={<Users className="h-5 w-5" />} />
-        <Stat label="Active audits" value={activeAuditCount} icon={<ClipboardList className="h-5 w-5" />} />
-        <Stat
-          label="Open critical findings"
-          value={totalCritical}
-          icon={<AlertOctagon className="h-5 w-5" />}
-          tone={totalCritical > 0 ? "danger" : "default"}
-        />
-      </div>
+      <dl className="grid grid-cols-3 divide-x rounded-lg border bg-card">
+        <Stat label="Total clients" value={clients.data?.length ?? 0} />
+        <Stat label="Active audits" value={activeAuditCount} />
+        <Stat label="Open critical findings" value={totalCritical} danger={totalCritical > 0} />
+      </dl>
 
       <section className="space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-3">
@@ -205,11 +199,14 @@ function Dashboard() {
         ) : filtered.length === 0 ? (
           <Card className="p-8 text-center text-sm text-muted-foreground">No clients match this filter.</Card>
         ) : (
-          <div className="grid gap-3">
+          <Card className="divide-y overflow-hidden">
+            <div className={cn(ROW_GRID, "hidden bg-muted/60 py-2 text-xs text-muted-foreground md:grid")} aria-hidden="true">
+              <span>Client</span><span>Last scan</span><span>Score</span><span>Open findings</span><span />
+            </div>
             {filtered.map((r) => (
               <ClientRow key={`${r.client.id}|${r.siteKey}`} row={r} />
             ))}
-          </div>
+          </Card>
         )}
       </section>
     </div>
@@ -228,116 +225,87 @@ function siteKey(url: string | null | undefined): string {
   }
 }
 
+const ROW_GRID =
+  "grid grid-cols-3 gap-x-4 gap-y-3 px-5 py-4 md:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_5rem_minmax(0,1fr)_7.5rem] md:items-center";
+
+const SCORE_TONE: Record<string, string> = {
+  pass: "text-status-pass",
+  warn: "text-status-warn",
+  fail: "text-status-fail",
+  muted: "text-muted-foreground",
+};
+
 function ClientRow({ row }: { row: any }) {
   const { client, site, latest, score, risk, lastScanAt } = row;
-  const tone = gradeTone(score.grade);
   const primaryUrl: string | null = site;
   const engagement = (client.engagement_type ?? "prospect") as EngagementType;
   return (
-    <Card className="p-4">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        <div className="md:col-span-4 min-w-0">
-          <Link to="/clients/$id" params={{ id: client.id }} className="font-medium hover:underline">
+    <div className={ROW_GRID}>
+      <div className="col-span-3 min-w-0 md:col-span-1">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <Link to="/clients/$id" params={{ id: client.id }} className="font-semibold hover:underline">
             {client.name}
           </Link>
-          <div className="text-xs text-muted-foreground truncate flex items-center gap-1 mt-0.5">
-            {primaryUrl ? (
-              <a href={primaryUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-foreground truncate">
-                <span className="truncate">{primaryUrl}</span>
-                <ExternalLink className="h-3 w-3 shrink-0" />
-              </a>
-            ) : <span>No website set</span>}
-          </div>
-          <EngagementBadge engagement={engagement} />
+          <span className="text-xs text-muted-foreground">{ENGAGEMENT_LABEL[engagement]}</span>
         </div>
-
-        <div className="md:col-span-2 text-sm">
-          <div className="text-xs text-muted-foreground">Last scan</div>
-          <div>{lastScanAt ? formatDistanceToNow(new Date(lastScanAt), { addSuffix: true }) : <span className="text-muted-foreground">—</span>}</div>
+        <div className="mt-0.5 text-sm text-muted-foreground">
+          {primaryUrl ? (
+            <a href={primaryUrl} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 hover:text-foreground">
+              <span className="truncate">{primaryUrl.replace(/^https?:\/\//i, "").replace(/\/$/, "")}</span>
+              <ExternalLink className="h-3 w-3 shrink-0" />
+            </a>
+          ) : <span>No website set</span>}
         </div>
+      </div>
 
-        <div className="md:col-span-2">
-          <div className="text-xs text-muted-foreground">Security score</div>
-          <div className="flex items-baseline gap-2">
-            <span className={cn(
-              "text-2xl font-semibold tabular-nums",
-              tone === "pass" && "text-status-pass",
-              tone === "warn" && "text-status-na",
-              tone === "fail" && "text-status-fail",
-              tone === "muted" && "text-muted-foreground",
-            )}>{score.score ?? "—"}</span>
-            <span className="text-xs text-muted-foreground">{score.grade}</span>
-          </div>
+      <div className="text-sm">
+        <div className="text-xs text-muted-foreground md:sr-only">Last scan</div>
+        {lastScanAt ? formatDistanceToNow(new Date(lastScanAt), { addSuffix: true }) : <span className="text-muted-foreground">Never</span>}
+      </div>
+
+      <div>
+        <div className="text-xs text-muted-foreground md:sr-only">Security score</div>
+        <div className={cn("flex items-baseline gap-1.5", SCORE_TONE[gradeTone(score.grade)])}>
+          <span className="text-2xl font-bold leading-none tabular-nums">{score.score ?? "–"}</span>
+          {score.score !== null && <span className="text-sm font-semibold">{score.grade}</span>}
         </div>
+      </div>
 
-        <div className="md:col-span-2">
-          <div className="text-xs text-muted-foreground mb-1">Open findings</div>
-          <div className="flex items-center gap-1.5">
-            <CountPill count={risk.critical} label="C" tone="fail" />
-            <CountPill count={risk.high} label="H" tone="warn" />
-          </div>
-        </div>
+      <div className="text-sm">
+        <div className="text-xs text-muted-foreground md:sr-only">Open findings</div>
+        {risk.critical === 0 && risk.high === 0 ? (
+          <span className="text-muted-foreground">{latest ? "None serious" : "–"}</span>
+        ) : (
+          <>
+            {risk.critical > 0 && <div className="font-semibold text-sev-critical">{risk.critical} critical</div>}
+            {risk.high > 0 && <div className="font-semibold text-sev-high">{risk.high} high</div>}
+          </>
+        )}
+      </div>
 
-        <div className="md:col-span-2 flex md:justify-end">
-          {latest ? (
+      <div className="col-span-3 md:col-span-1 md:justify-self-end">
+        {latest ? (
+          <Button asChild size="sm" variant="outline">
             <Link to="/audits/$id" params={{ id: latest.id }} aria-label={`View audit for ${primaryUrl ?? client.name}`}>
-              <Button size="sm" variant="outline">
-                View Audit <ArrowRight className="h-3.5 w-3.5 ml-1" />
-              </Button>
+              View audit
             </Link>
-          ) : (
-            <Link to="/clients/$id" params={{ id: client.id }}>
-              <Button size="sm" variant="ghost">No audit yet</Button>
-            </Link>
-          )}
-        </div>
+          </Button>
+        ) : (
+          <Button asChild size="sm" variant="ghost">
+            <Link to="/clients/$id" params={{ id: client.id }}>No audit yet</Link>
+          </Button>
+        )}
       </div>
-    </Card>
+    </div>
   );
 }
 
-function EngagementBadge({ engagement }: { engagement: EngagementType }) {
-  const colors: Record<EngagementType, string> = {
-    retainer: "bg-emerald-600 text-white hover:bg-emerald-600",
-    one_time: "bg-sky-600 text-white hover:bg-sky-600",
-    prospect: "bg-muted text-foreground",
-  };
+function Stat({ label, value, danger = false }: { label: string; value: number; danger?: boolean }) {
   return (
-    <Badge className={cn("mt-1.5 text-[10px]", colors[engagement])}>
-      {ENGAGEMENT_LABEL[engagement]}
-    </Badge>
-  );
-}
-
-function CountPill({ count, label, tone }: { count: number; label: string; tone: "fail" | "warn" }) {
-  if (count === 0) {
-    return <span className="text-xs text-muted-foreground">0 {label}</span>;
-  }
-  return (
-    <span className={cn(
-      "inline-flex items-center justify-center min-w-[36px] h-6 px-2 rounded-md text-xs font-semibold",
-      tone === "fail" && "bg-red-500/15 text-red-600 dark:text-red-400",
-      tone === "warn" && "bg-orange-500/15 text-orange-600 dark:text-orange-400",
-    )}>
-      {count} {label}
-    </span>
-  );
-}
-
-function Stat({
-  label, value, icon, tone = "default",
-}: { label: string; value: number; icon: React.ReactNode; tone?: "default" | "danger" }) {
-  return (
-    <Card className={cn("p-5", tone === "danger" && value > 0 && "border-status-fail/40")}>
-      <div className="flex items-center justify-between text-muted-foreground">
-        <span className="text-sm">{label}</span>
-        {icon}
-      </div>
-      <div className={cn(
-        "mt-2 text-3xl font-semibold tracking-tight tabular-nums",
-        tone === "danger" && value > 0 && "text-status-fail",
-      )}>{value}</div>
-    </Card>
+    <div className="flex flex-col-reverse justify-end gap-1 p-4 sm:p-5">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className={cn("page-title tabular-nums", danger && "text-status-fail")}>{value}</dd>
+    </div>
   );
 }
 
@@ -415,7 +383,7 @@ export function NewAuditDialog({ inline = false }: { inline?: boolean }) {
           <div className="space-y-1.5">
             <Label>Client</Label>
             <Select value={clientId} onValueChange={(v) => { setClientId(v); setWebsiteUrl(""); }}>
-              <SelectTrigger><SelectValue placeholder={clients.data?.length ? "Select a client" : "No clients yet — create one first"} /></SelectTrigger>
+              <SelectTrigger><SelectValue placeholder={clients.data?.length ? "Select a client" : "No clients yet. Create one first"} /></SelectTrigger>
               <SelectContent>
                 {clients.data?.map((c) => (
                   <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
@@ -454,7 +422,7 @@ export function NewAuditDialog({ inline = false }: { inline?: boolean }) {
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-[11px] text-muted-foreground">Tailors remediation prompts and helps track patterns across audits.</p>
+            <p className="text-xs text-muted-foreground">Tailors remediation prompts and helps track patterns across audits.</p>
           </div>
         </div>
         <DialogFooter>

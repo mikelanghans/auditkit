@@ -171,7 +171,7 @@ export function launchRecommendation(
       : "";
     return {
       verdict: "insufficient",
-      label: "Insufficient coverage — not assessed",
+      label: "Insufficient coverage, not assessed",
       reason: missing.length
         ? `${missing.join(", ")} ${missing.length === 1 ? "has" : "have"} not been sufficiently assessed (${pct}% of checks run). Not enough coverage to certify readiness.${inc}`
         : `Only ${pct}% of checks have been run. Not enough coverage to certify readiness.${inc}`,
@@ -179,7 +179,7 @@ export function launchRecommendation(
   }
 
   if (score === null) {
-    return { verdict: "insufficient", label: "Insufficient coverage — not assessed", reason: "Rate more items to get a launch recommendation." };
+    return { verdict: "insufficient", label: "Insufficient coverage, not assessed", reason: "Rate more items to get a launch recommendation." };
   }
 
   if (r.medium > 0 || r.low > 0 || score < 80) {
@@ -198,7 +198,7 @@ export function launchRecommendation(
   if (coverage && coverage.inconclusive > 0) {
     return {
       verdict: "insufficient",
-      label: "Insufficient coverage — not assessed",
+      label: "Insufficient coverage, not assessed",
       reason: `${coverage.inconclusive} check${coverage.inconclusive === 1 ? "" : "s"} could not be verified by the scanners. Review ${coverage.inconclusive === 1 ? "it" : "them"} manually before certifying readiness.`,
     };
   }

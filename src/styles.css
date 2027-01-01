@@ -1,14 +1,16 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource-variable/archivo/wdth.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --font-sans: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  --radius-sm: 2px;
+  --radius-md: 3px;
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: 6px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -33,6 +35,9 @@
   --color-navy: var(--navy);
   --color-navy-foreground: var(--navy-foreground);
 
+  --color-marker: var(--marker);
+  --color-marker-foreground: var(--marker-foreground);
+
   --color-sev-critical: var(--sev-critical);
   --color-sev-high: var(--sev-high);
   --color-sev-medium: var(--sev-medium);
@@ -54,76 +59,105 @@
 }
 
 :root {
-  --radius: 0.5rem;
+  --radius: 4px;
 
-  /* Surfaces */
-  --background: oklch(0.985 0.003 247);
-  --foreground: oklch(0.18 0.03 255);
+  /* Surfaces: white sheets on a light grey desk */
+  --background: oklch(0.965 0.003 220);
+  --foreground: oklch(0.2 0.012 230);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.03 255);
+  --card-foreground: oklch(0.2 0.012 230);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.03 255);
+  --popover-foreground: oklch(0.2 0.012 230);
 
-  /* Brand navy */
-  --navy: oklch(0.22 0.05 260);
-  --navy-foreground: oklch(0.98 0.005 250);
+  /* Ink. "navy" is the older name for the same colour. */
+  --navy: oklch(0.2 0.012 230);
+  --navy-foreground: oklch(0.99 0 0);
+  --primary: oklch(0.2 0.012 230);
+  --primary-foreground: oklch(0.99 0 0);
 
-  --primary: oklch(0.22 0.05 260);
-  --primary-foreground: oklch(0.98 0.005 250);
-  --secondary: oklch(0.96 0.01 250);
-  --secondary-foreground: oklch(0.22 0.05 260);
-  --muted: oklch(0.96 0.01 250);
-  --muted-foreground: oklch(0.5 0.02 255);
-  --accent: oklch(0.93 0.02 255);
-  --accent-foreground: oklch(0.22 0.05 260);
+  /* Highlighter: marks where you are, never a status */
+  --marker: oklch(0.915 0.19 108);
+  --marker-foreground: oklch(0.2 0.012 230);
 
-  --destructive: oklch(0.6 0.22 27);
+  --secondary: oklch(0.94 0.004 220);
+  --secondary-foreground: oklch(0.2 0.012 230);
+  --muted: oklch(0.95 0.004 220);
+  --muted-foreground: oklch(0.47 0.012 230);
+  --accent: oklch(0.935 0.005 220);
+  --accent-foreground: oklch(0.2 0.012 230);
+
+  --destructive: oklch(0.53 0.2 27);
   --destructive-foreground: oklch(0.99 0 0);
 
-  --border: oklch(0.91 0.01 250);
-  --input: oklch(0.91 0.01 250);
-  --ring: oklch(0.55 0.08 255);
+  --border: oklch(0.87 0.006 220);
+  --input: oklch(0.76 0.01 220);
+  --ring: oklch(0.2 0.012 230);
 
   /* Severity */
-  --sev-critical: oklch(0.58 0.23 27);    /* red */
-  --sev-high: oklch(0.7 0.18 50);         /* orange */
-  --sev-medium: oklch(0.82 0.16 90);      /* yellow */
-  --sev-low: oklch(0.7 0.15 155);         /* green */
+  --sev-critical: oklch(0.53 0.2 27);
+  --sev-high: oklch(0.57 0.16 48);
+  --sev-medium: oklch(0.54 0.11 80);
+  --sev-low: oklch(0.52 0.12 250);
 
   /* Status */
-  --status-pass: oklch(0.62 0.15 155);
-  --status-fail: oklch(0.6 0.22 27);
-  --status-warn: oklch(0.68 0.15 70);
-  --status-na: oklch(0.6 0.02 255);
+  --status-pass: oklch(0.5 0.12 155);
+  --status-fail: oklch(0.53 0.2 27);
+  --status-warn: oklch(0.54 0.11 80);
+  --status-na: oklch(0.5 0.012 230);
 
   /* Sidebar (audit category nav) */
-  --sidebar: oklch(0.99 0.003 250);
-  --sidebar-foreground: oklch(0.25 0.03 255);
-  --sidebar-primary: oklch(0.22 0.05 260);
-  --sidebar-primary-foreground: oklch(0.98 0.005 250);
-  --sidebar-accent: oklch(0.94 0.02 255);
-  --sidebar-accent-foreground: oklch(0.22 0.05 260);
-  --sidebar-border: oklch(0.91 0.01 250);
-  --sidebar-ring: oklch(0.55 0.08 255);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.2 0.012 230);
+  --sidebar-primary: oklch(0.2 0.012 230);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.935 0.005 220);
+  --sidebar-accent-foreground: oklch(0.2 0.012 230);
+  --sidebar-border: oklch(0.87 0.006 220);
+  --sidebar-ring: oklch(0.2 0.012 230);
 }
 
 .dark {
-  --background: oklch(0.18 0.03 255);
-  --foreground: oklch(0.98 0.005 250);
-  --card: oklch(0.22 0.05 260);
-  --card-foreground: oklch(0.98 0.005 250);
-  --popover: oklch(0.22 0.05 260);
-  --popover-foreground: oklch(0.98 0.005 250);
-  --primary: oklch(0.98 0.005 250);
-  --primary-foreground: oklch(0.22 0.05 260);
-  --secondary: oklch(0.27 0.04 260);
-  --secondary-foreground: oklch(0.98 0.005 250);
-  --muted: oklch(0.27 0.04 260);
-  --muted-foreground: oklch(0.7 0.03 255);
-  --accent: oklch(0.27 0.04 260);
-  --accent-foreground: oklch(0.98 0.005 250);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
+  --background: oklch(0.17 0.008 230);
+  --foreground: oklch(0.96 0.003 220);
+  --card: oklch(0.21 0.01 230);
+  --card-foreground: oklch(0.96 0.003 220);
+  --popover: oklch(0.21 0.01 230);
+  --popover-foreground: oklch(0.96 0.003 220);
+  --primary: oklch(0.96 0.003 220);
+  --primary-foreground: oklch(0.2 0.012 230);
+  --secondary: oklch(0.27 0.01 230);
+  --secondary-foreground: oklch(0.96 0.003 220);
+  --muted: oklch(0.27 0.01 230);
+  --muted-foreground: oklch(0.72 0.01 220);
+  --accent: oklch(0.27 0.01 230);
+  --accent-foreground: oklch(0.96 0.003 220);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 22%);
+  --ring: oklch(0.96 0.003 220);
+}
+
+/* Archivo's width axis separates display type from body type. The report body
+   stays at normal width because the PDF export can't draw the wider cut. */
+@utility page-title {
+  font-size: 1.875rem;
+  line-height: 1.15;
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  & + p {
+    margin-top: 0.375rem;
+  }
+}
+@utility wordmark {
+  font-weight: 800;
+  font-stretch: 116%;
+  letter-spacing: -0.03em;
+}
+@utility poster {
+  font-weight: 800;
+  font-stretch: 122%;
+  letter-spacing: -0.045em;
 }
 
 @layer base {
@@ -131,7 +165,7 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-sans);
   }
 }
 

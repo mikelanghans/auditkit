@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 import { explainFinding } from "@/lib/explain-finding.functions";
 import { cn } from "@/lib/utils";
 
@@ -142,17 +142,17 @@ export function FindingExplanation({
   return (
     <div
       ref={ref}
-      className={cn("rounded-md border border-amber-500/30 bg-amber-500/[0.04] p-3", className)}
+      className={cn("rounded-md border bg-muted/60 p-3", className)}
     >
       <div className="flex items-center justify-between mb-1.5">
-        <div className="text-[10px] uppercase tracking-wide text-muted-foreground flex items-center gap-1">
-          <Sparkles className="h-3 w-3 text-amber-500" /> Why this matters
+        <div className="text-xs text-muted-foreground flex items-center gap-1">
+          Why this matters
         </div>
         {text && !loading && (
           <button
             type="button"
             onClick={regenerate}
-            className="print:hidden text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+            className="print:hidden text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
             title="Write a new explanation from the current notes"
           >
             <RefreshCw className="h-3 w-3" /> Regenerate

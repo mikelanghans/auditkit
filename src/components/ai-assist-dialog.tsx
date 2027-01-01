@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { Brain, Check, Loader2, X } from "lucide-react";
+import { Layers, Check, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 import { RepoLauncher, type SavedRepo } from "@/components/repo-launcher";
 import { runAIAssist, applyAIAssistFinding, type AIAssistFinding, type AIAssistDepth } from "@/lib/ai-assist.functions";
@@ -58,8 +58,8 @@ export function AIAssistDialog({
     <RepoLauncher
       trigger={{
         label: hasRun ? "Re-run AI Assist" : "AI Assist",
-        icon: <Brain className="h-4 w-4 mr-1" />,
-        className: "border-purple-500/40 text-purple-600 hover:bg-purple-500/5 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300",
+        icon: <Layers className="h-4 w-4 mr-1" />,
+        className: "border-border text-foreground hover:bg-muted hover:text-foreground",
       }}
       clientId={clientId ?? null}
       savedRepos={savedRepos}
@@ -71,7 +71,7 @@ export function AIAssistDialog({
       onSaved={onSaved}
       extraControls={
         <div className="space-y-1.5 rounded-md border border-border bg-muted/30 p-3">
-          <Label className="text-xs uppercase tracking-wide text-muted-foreground">Scan depth</Label>
+          <Label className="text-xs text-muted-foreground">Scan depth</Label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             {DEPTH_OPTIONS.map((o) => {
               const active = depth === o.value;
@@ -82,17 +82,17 @@ export function AIAssistDialog({
                   onClick={() => setDepth(o.value)}
                   className={`text-left rounded-md border px-2 py-1.5 text-xs transition-colors ${
                     active
-                      ? "border-purple-500/60 bg-purple-500/10 text-purple-700 dark:text-purple-300"
+                      ? "border-border bg-muted text-foreground"
                       : "border-border hover:border-navy/50 hover:bg-muted/40"
                   }`}
                 >
                   <div className="font-medium">{o.label}</div>
-                  <div className="text-[10px] text-muted-foreground leading-tight">{o.hint}</div>
+                  <div className="text-xs text-muted-foreground leading-tight">{o.hint}</div>
                 </button>
               );
             })}
           </div>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Deeper scans cover more files but use more Claude credits and take longer.
           </p>
         </div>
@@ -164,12 +164,12 @@ export function AIAssistReviewPanel({
   };
 
   return (
-    <Card className="p-4 border-l-4 border-l-purple-500 bg-purple-500/[0.03]">
+    <Card className="p-4 bg-muted">
       <div className="flex items-center gap-2 mb-3">
-        <Brain className="h-4 w-4 text-purple-500 shrink-0" />
+        <Layers className="h-4 w-4 text-foreground shrink-0" />
         <div className="font-medium text-sm">AI Assist results</div>
         <div className="ml-auto text-xs text-muted-foreground">
-          <span className="font-medium text-purple-600 dark:text-purple-400">{summary.highApplied}</span> auto-applied ·{" "}
+          <span className="font-medium text-foreground">{summary.highApplied}</span> auto-applied ·{" "}
           <span className="font-medium">{summary.mediumPending.length}</span> awaiting review
         </div>
       </div>
@@ -178,7 +178,7 @@ export function AIAssistReviewPanel({
         {summary.filesFetched !== undefined && summary.filesFetched !== summary.filesScanned ? ` of ${summary.filesFetched}` : ""} files reviewed
       </p>
       {(!!summary.droppedFiles || !!summary.failedBatches || summary.truncatedTree) && (
-        <div className="mb-3 rounded-md border border-amber-500/40 bg-amber-500/[0.06] p-2 text-xs text-amber-800 dark:text-amber-300">
+        <div className="mb-3 rounded-md border border-status-warn/40 bg-status-warn/[0.06] p-2 text-xs text-status-warn">
           Partial review:
           {summary.droppedFiles ? ` ${summary.droppedFiles} file(s) didn't fit this depth.` : ""}
           {summary.failedBatches ? ` ${summary.failedBatches} batch(es) failed.` : ""}
@@ -187,7 +187,7 @@ export function AIAssistReviewPanel({
         </div>
       )}
       {!!summary.injectionSuspected?.length && (
-        <div className="mb-3 rounded-md border border-red-500/40 bg-red-500/[0.06] p-2 text-xs text-red-800 dark:text-red-300">
+        <div className="mb-3 rounded-md border border-status-fail/40 bg-status-fail/[0.06] p-2 text-xs text-status-fail">
           {summary.injectionSuspected.length} file(s) contain text that appears aimed at an AI reviewer
           (possible prompt injection), so no AI pass was auto-applied from this run:
           <ul className="mt-1 list-disc pl-4 font-mono">
@@ -214,18 +214,18 @@ export function AIAssistReviewPanel({
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-medium text-foreground">{f.checklist_title}</span>
-                    <Badge variant="outline" className="text-[10px] uppercase">{f.category}</Badge>
+                    <Badge variant="outline" className="text-xs">{f.category}</Badge>
                     <Badge
                       variant="outline"
-                      className={`text-[10px] uppercase ${f.suggested_status === "fail" ? "border-status-fail/50 text-status-fail" : "border-status-pass/50 text-status-pass"}`}
+                      className={`text-xs capitalize ${f.suggested_status === "fail" ? "border-status-fail/50 text-status-fail" : "border-status-pass/50 text-status-pass"}`}
                     >
                       Suggest: {f.suggested_status}
                     </Badge>
-                    <Badge variant="outline" className="text-[10px] uppercase border-status-na/50 text-status-na">medium</Badge>
+                    <Badge variant="outline" className="text-xs capitalize border-status-na/50 text-status-na">medium</Badge>
                   </div>
                   <p className="mt-1.5 text-foreground/80">{f.reasoning}</p>
                   {f.evidence && (
-                    <pre className="mt-1.5 whitespace-pre-wrap break-words font-mono text-[11px] bg-muted/60 rounded p-2 max-h-32 overflow-auto">
+                    <pre className="mt-1.5 whitespace-pre-wrap break-words font-mono text-xs bg-muted/60 rounded p-2 max-h-32 overflow-auto">
 {f.evidence}
                     </pre>
                   )}

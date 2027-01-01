@@ -19,26 +19,26 @@ export function LifecycleBadges({ finding, itemSeverity }: { finding: LifecycleF
   return (
     <>
       {l.overridden && (
-        <Badge variant="outline" className="text-[10px] uppercase" title={finding?.severity_override_reason ?? ""}>
+        <Badge variant="outline" className="text-xs capitalize" title={finding?.severity_override_reason ?? ""}>
           severity {l.defaultSeverity} → {l.severity}
         </Badge>
       )}
       {l.acceptedActive && (
-        <Badge variant="outline" className="text-[10px] uppercase border-status-warn/50 text-status-warn" title={finding?.risk_accepted_reason ?? ""}>
+        <Badge variant="outline" className="text-xs capitalize border-status-warn/50 text-status-warn" title={finding?.risk_accepted_reason ?? ""}>
           risk accepted until {finding?.risk_accepted_until}
         </Badge>
       )}
       {l.acceptedExpired && (
-        <Badge variant="outline" className="text-[10px] uppercase border-status-fail/50 text-status-fail">acceptance expired</Badge>
+        <Badge variant="outline" className="text-xs capitalize border-status-fail/50 text-status-fail">acceptance expired</Badge>
       )}
       {finding?.remediation_status && finding.status === "fail" && (
-        <Badge variant="secondary" className="text-[10px]">
+        <Badge variant="secondary" className="text-xs">
           {REMEDIATION_LABEL[finding.remediation_status] ?? finding.remediation_status}
           {finding.remediation_owner ? ` · ${finding.remediation_owner}` : ""}
           {finding.remediation_due ? ` · due ${finding.remediation_due}` : ""}
         </Badge>
       )}
-      {l.overdue && <Badge variant="outline" className="text-[10px] uppercase border-status-fail/50 text-status-fail">overdue</Badge>}
+      {l.overdue && <Badge variant="outline" className="text-xs capitalize border-status-fail/50 text-status-fail">overdue</Badge>}
     </>
   );
 }
@@ -138,7 +138,7 @@ export function FindingLifecycleDialog({
                 <Input className="h-8 text-xs" placeholder="Accepted by (name, role)" value={accBy} onChange={(e) => setAccBy(e.target.value)} />
                 <Input type="date" className="h-8 text-xs" value={accUntil} onChange={(e) => setAccUntil(e.target.value)} />
                 <Textarea rows={2} className="col-span-2 text-xs" placeholder="Why it's accepted, and any compensating control" value={accReason} onChange={(e) => setAccReason(e.target.value)} />
-                <p className="col-span-2 text-[11px] text-muted-foreground">It stays a fail. It's listed under accepted risks until the date, then reopens.</p>
+                <p className="col-span-2 text-xs text-muted-foreground">It stays a fail. It's listed under accepted risks until the date, then reopens.</p>
               </div>
             )}
           </section>

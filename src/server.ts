@@ -28,13 +28,22 @@ async function getServerEntry(): Promise<ServerEntry> {
 // - data:/blob: on img-src for generated previews and inline icons
 const SUPABASE_HTTP = "https://*.supabase.co";
 const SUPABASE_WS = "wss://*.supabase.co";
+// The configured backend may live on another domain, so allow that exact host.
+const BACKEND_ORIGINS = (() => {
+  try {
+    const { host } = new URL(import.meta.env["VITE_SUPABASE_URL"]);
+    return ` https://${host} wss://${host}`;
+  } catch {
+    return "";
+  }
+})();
 const CSP_HEADER = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",
-  `connect-src 'self' ${SUPABASE_HTTP} ${SUPABASE_WS}`,
+  `connect-src 'self' ${SUPABASE_HTTP} ${SUPABASE_WS}${BACKEND_ORIGINS}`,
   "frame-src 'none'",
   "form-action 'self'",
   "object-src 'none'",

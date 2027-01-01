@@ -82,7 +82,7 @@ export function ScheduleSettings({ auditId }: { auditId: string }) {
           )}
         </div>
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         Website and attack-surface scans, plus a re-check of the packages recorded by the last repo scan against new advisories. No client keys, nothing that writes to their systems.
         {q.data?.last_run_at ? ` Last run ${format(new Date(q.data.last_run_at), "PP p")}.` : ""}
         {q.data?.enabled ? ` Next ${format(new Date(q.data.next_run_at), "PP p")}.` : ""}

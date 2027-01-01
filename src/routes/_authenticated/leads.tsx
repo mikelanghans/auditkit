@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/leads")({
-  head: () => ({ meta: [{ title: "Leads — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Leads | AuditKit" }] }),
   component: LeadsPage,
 });
 
@@ -56,7 +56,7 @@ function LeadsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Leads</h1>
+        <h1 className="page-title">Leads</h1>
         <p className="text-sm text-muted-foreground mt-1">
           People who ran the free key check at <code>/check</code> and asked for the full report.
           {stats.data &&
@@ -74,7 +74,7 @@ function LeadsPage() {
       ) : (
         <Card className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground border-b">
+            <thead className="text-left text-xs text-muted-foreground border-b">
               <tr>
                 <th className="p-3">Site</th>
                 <th className="p-3">Email</th>
@@ -109,7 +109,7 @@ function LeadsPage() {
                     </td>
                     <td className="p-3">
                       {serious > 0 ? (
-                        <span className="font-medium text-red-600">
+                        <span className="font-medium text-status-fail">
                           {c.critical ? `${c.critical} critical ` : ""}
                           {c.high ? `${c.high} high ` : ""}
                           {c.medium ? `${c.medium} medium` : ""}

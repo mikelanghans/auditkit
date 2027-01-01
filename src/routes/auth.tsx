@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { passwordResetClient } from "@/lib/password-reset-client";
+import { AuthShell } from "@/components/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +11,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Sign in — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Sign in | AuditKit" }] }),
   component: AuthPage,
 });
 
@@ -73,18 +73,10 @@ function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <div className="bg-navy text-navy-foreground py-10 px-6 text-center">
-        <div className="flex items-center justify-center gap-2 text-xl font-semibold">
-          <ShieldCheck className="h-6 w-6" />
-          AuditKit
-        </div>
-        <p className="mt-1 text-sm text-white/70">Security audit management</p>
-      </div>
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-md bg-card border rounded-xl p-6 shadow-sm">
+    <AuthShell>
           <Tabs defaultValue="signin">
-            <TabsList className="grid grid-cols-2 w-full">
+            <h1 className="sr-only">AuditKit account</h1>
+            <TabsList className="w-full justify-start">
               <TabsTrigger value="signin">Sign in</TabsTrigger>
               <TabsTrigger value="signup">Sign up</TabsTrigger>
             </TabsList>
@@ -144,9 +136,7 @@ function AuthPage() {
               </form>
             </TabsContent>
           </Tabs>
-        </div>
-      </div>
-    </div>
+    </AuthShell>
   );
 }
 

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
-import { CheckCircle2, FileArchive, FileText, Loader2, PenLine, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
+import { CheckCircle2, FileArchive, FileText, Loader2, PenLine, ShieldAlert, ShieldCheck, ScanSearch } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -144,7 +144,7 @@ export function SummarySection({
           </span>
           <div className="ml-auto flex gap-1.5">
             <Button size="sm" variant="outline" className="h-7 text-xs" onClick={runDraft} disabled={!!busy}>
-              {busy === "draft" ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Sparkles className="h-3 w-3 mr-1" />}
+              {busy === "draft" ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <ScanSearch className="h-3 w-3 mr-1" />}
               {summary ? "Redraft with Claude" : "Draft with Claude"}
             </Button>
             {!editing && (
@@ -590,7 +590,7 @@ export function ControlTags({ tags }: { tags: string[] | undefined }) {
   return (
     <div className="flex flex-wrap gap-1">
       {tags.map((t) => (
-        <span key={t} className="rounded border border-border px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">{t}</span>
+        <span key={t} className="rounded border border-border px-1.5 py-0.5 text-xs font-mono text-muted-foreground">{t}</span>
       ))}
     </div>
   );
@@ -602,7 +602,7 @@ export function LinkedCodeFindings({ rows }: { rows: ReportExtras["linkedCode"] 
     <ul className="text-xs space-y-0.5">
       {rows.map((r) => (
         <li key={r.id}>
-          <span className="font-semibold uppercase">{r.verdict === "confirmed" ? r.severity ?? "confirmed" : "needs validation"}</span> {r.title}
+          <span className="font-semibold capitalize">{r.verdict === "confirmed" ? r.severity ?? "confirmed" : "needs validation"}</span> {r.title}
           <span className="text-muted-foreground"> (details under Code-level findings)</span>
         </li>
       ))}

@@ -23,7 +23,7 @@ import { NewAuditDialog } from "./dashboard";
 import { WebsitesField, EngagementField, AiFeaturesField, type EngagementValue } from "./clients.index";
 
 export const Route = createFileRoute("/_authenticated/clients/$id")({
-  head: () => ({ meta: [{ title: "Client — AuditKit" }] }),
+  head: () => ({ meta: [{ title: "Client | AuditKit" }] }),
   component: ClientDetail,
 });
 
@@ -59,7 +59,7 @@ function ClientDetail() {
       {client.data && (
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{client.data.name}</h1>
+            <h1 className="page-title">{client.data.name}</h1>
             <p className="text-sm text-muted-foreground">
               {client.data.contact_name || "—"}{client.data.contact_email ? ` · ${client.data.contact_email}` : ""}
             </p>
@@ -100,8 +100,8 @@ function ClientDetail() {
                 <Card className="p-4 flex items-center justify-between hover:border-navy/40 transition-colors">
                   <div>
                     <div className="font-medium">{a.title}</div>
-                    <div className="text-sm text-muted-foreground capitalize">
-                      {a.status.replace("_", " ")} · {formatDistanceToNow(new Date(a.started_at), { addSuffix: true })}
+                    <div className="text-sm text-muted-foreground">
+                      <span className="capitalize">{a.status.replace("_", " ")}</span> · {formatDistanceToNow(new Date(a.started_at), { addSuffix: true })}
                     </div>
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-navy transition-colors" />
@@ -338,11 +338,11 @@ function ConnectedAccountsSection({ client }: { client: any }) {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-medium text-sm">{r.label}</span>
                         {r.website_url ? (
-                          <span className="text-[10px] uppercase tracking-wide text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                          <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
                             {r.website_url}
                           </span>
                         ) : (
-                          <span className="text-[10px] uppercase tracking-wide text-status-na">unassigned</span>
+                          <span className="text-xs capitalize text-status-na">unassigned</span>
                         )}
                         
                       </div>

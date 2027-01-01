@@ -73,7 +73,7 @@ export function EvidenceRetention({ auditId }: { auditId: string }) {
           </Button>
         )}
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         After this date the client's captured data (responses, files, scan notes) can be purged. Findings, hashes and the audit trail stay.
         {q.data?.purged ? ` ${q.data.purged} item(s) already purged.` : ""}
       </p>

@@ -105,8 +105,8 @@ export function EvidenceBlocks({ notes, className }: { notes: string | null | un
   return (
     <div className={cn("space-y-3", className)}>
       {source && (
-        <div className="inline-flex items-center gap-2 rounded-md border border-border/60 bg-muted/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-          <span className="uppercase tracking-wide text-[10px] text-muted-foreground/80">Detected by</span>
+        <div className="inline-flex items-center gap-2 rounded-md border border-border/60 bg-muted/60 px-2.5 py-1 text-xs font-medium text-muted-foreground">
+          <span className=" text-xs text-muted-foreground/80">Detected by</span>
           <span className="text-foreground">{source}</span>
         </div>
       )}
@@ -118,7 +118,7 @@ export function EvidenceBlocks({ notes, className }: { notes: string | null | un
             className="relative rounded-lg bg-muted/60 border border-border/60 p-3 pr-12 font-mono text-[12.5px] leading-relaxed text-foreground/90 break-words whitespace-pre-wrap"
           >
             {b.label && (
-              <div className="mb-1.5 font-sans text-[11px] uppercase tracking-wide text-muted-foreground">
+              <div className="mb-1.5 font-sans text-xs text-muted-foreground">
                 {b.label}
               </div>
             )}
@@ -130,7 +130,7 @@ export function EvidenceBlocks({ notes, className }: { notes: string | null | un
 
       {verifiedAt && (
         <div className="relative rounded-lg bg-muted/60 border border-border/60 p-3 pr-12 font-mono text-[12.5px] leading-relaxed text-muted-foreground whitespace-pre-wrap inline-block min-w-[12rem]">
-          <div className="font-sans text-[11px] uppercase tracking-wide text-muted-foreground/80 mb-1">Verified</div>
+          <div className="font-sans text-xs text-muted-foreground/80 mb-1">Verified</div>
           {formatVerified(verifiedAt)}
           <CopyButton value={`Verified\n${formatVerified(verifiedAt)}`} />
         </div>

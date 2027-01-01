@@ -22,7 +22,7 @@ export function LastRunBadge({
     <span
       title={iso}
       className={cn(
-        "inline-flex items-center gap-1 text-[10.5px] leading-none text-muted-foreground tabular-nums",
+        "inline-flex items-center gap-1 text-xs leading-none text-muted-foreground tabular-nums",
         className,
       )}
     >
